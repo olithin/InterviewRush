@@ -180,3 +180,15 @@ body {
     stroke-width: 1.5;
   }
 }
+
+/* Clay look for the question city (soft modelling-clay volume) */
+@layer components {
+  .clay-soft {
+    box-shadow: inset -6px -8px 14px rgb(80 50 20 / 0.12), inset 6px 8px 14px rgb(255 255 255 / 0.55),
+      0 6px 0 rgb(80 50 20 / 0.08);
+  }
+  .clay-blob {
+    box-shadow: inset -3px -5px 8px rgb(0 0 0 / 0.16), inset 3px 4px 7px rgb(255 255 255 / 0.4),
+      0 4px 0 rgb(0 0 0 / 0.08);
+  }
+}

@@ -24,6 +24,7 @@ import { CoachExplanationEditor } from "@/components/problems/coach-explanation-
 import { InterviewQuestionCoachEditor } from "@/components/interview-questions/interview-question-coach-editor";
 import { InterviewNotebookBlock } from "@/components/problems/interview-notebook-panel";
 import { PracticeCodeWorkbench } from "@/components/problems/practice-code-workbench";
+import { SelfGrade } from "@/components/interview-city/self-grade";
 import { ProblemNavItem, ProblemTeachingDetails } from "@/lib/problem-types";
 
 /** Optional: static interview tab reuses the same coach UI with different nav and no API-backed practice. */
@@ -1150,6 +1151,12 @@ export function ProblemDetailsView({
                     </ul>
                   </div>
                 ) : null}
+
+                <SelfGrade
+                  questionId={details.id}
+                  lang={contentLang}
+                  cityHref={layout.interviewDeleteRedirectPath}
+                />
               </CardContent>
             </Card>
           ) : (

@@ -1,7 +1,8 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { PageTitle } from "@/components/layout/page-title";
 import { getInterviewTrackBySegment } from "@/lib/interview-language-tracks";
 import { getInterviewQuestionsList } from "@/lib/api";
+import { InterviewCity } from "@/components/interview-city/interview-city";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,19 @@ export default async function InterviewLanguageIndexPage({ params }: PageProps) 
   }
 
   if (list.length > 0) {
-    redirect(`/interview/${t.segment}/${list[0]!.id}`);
+    return (
+      <InterviewCity
+        trackLabel={t.shortLabel}
+        segment={t.segment}
+        questions={list.map((q) => ({
+          id: q.id,
+          title: q.title,
+          titleRussian: q.titleRussian,
+          category: q.category,
+          sortOrder: q.sortOrder
+        }))}
+      />
+    );
   }
 
   return (
