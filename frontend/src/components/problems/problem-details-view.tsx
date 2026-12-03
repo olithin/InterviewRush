@@ -8,7 +8,6 @@ import { Code2, Copy, CopyCheck, GripVertical, Plus, Trash2 } from "lucide-react
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ContentLangToggle } from "@/components/ui/content-lang-toggle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   createProblem,
@@ -318,7 +317,7 @@ export function ProblemDetailsView({
   const testsText = normalizeMultiline(details.tests);
   const interviewText = normalizeMultiline(details.interviewEnglish);
   const russianAnswerText = normalizeMultiline(details.simpleRussian);
-  const { lang: contentLang, setLang: setContentLang } = useContentLang();
+  const { lang: contentLang } = useContentLang();
   const interviewLocalized = pickLocalizedText(contentLang, interviewText, russianAnswerText);
   const interviewFallbackNote =
     interviewLocalized.fellBack && contentLang === "en"
@@ -1116,9 +1115,8 @@ export function ProblemDetailsView({
         <Reveal visible={coachRevealStep >= 6}>
           {layout.coachStep6 === "interview-only" ? (
             <Card>
-              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+              <CardHeader>
                 <CardTitle>3. Interview answer</CardTitle>
-                <ContentLangToggle value={contentLang} onChange={setContentLang} />
               </CardHeader>
               <CardContent className="space-y-4">
                 {interviewFallbackNote ? (

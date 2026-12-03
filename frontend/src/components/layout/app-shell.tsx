@@ -7,6 +7,8 @@ import { BookOpenText, BrainCircuit, FileCode, Flame, Map, Network, Swords, Trop
 import { cn } from "@/lib/utils";
 import { AppearanceMenu } from "@/components/layout/appearance-menu";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { ContentLangToggle } from "@/components/ui/content-lang-toggle";
+import { useContentLang } from "@/lib/content-lang";
 
 const iconMap = {
   Dashboard: Trophy,
@@ -61,6 +63,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   )}
                 </h1>
                 <div className="flex items-center gap-2">
+                  {!isLogin ? <HeaderContentLangToggle /> : null}
                   <LogoutButton />
                   <AppearanceMenu className="shrink-0" />
                 </div>
@@ -115,4 +118,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
     </div>
   );
+}
+
+function HeaderContentLangToggle() {
+  const { lang, setLang } = useContentLang();
+  return <ContentLangToggle value={lang} onChange={setLang} />;
 }
