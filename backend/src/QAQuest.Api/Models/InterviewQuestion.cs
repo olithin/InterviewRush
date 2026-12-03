@@ -18,6 +18,12 @@ public class InterviewQuestion
     public string CommonTrap { get; set; } = string.Empty;
     /// <summary>Pipe-separated follow-up prompts in DB.</summary>
     public string FollowUpQuestions { get; set; } = string.Empty;
+    /// <summary>Russian question wording (shown when the content language is RU).</summary>
+    public string TitleRussian { get; set; } = string.Empty;
+    public string MemoryCueRussian { get; set; } = string.Empty;
+    public string CommonTrapRussian { get; set; } = string.Empty;
+    /// <summary>Pipe-separated Russian follow-ups in DB (same order as FollowUpQuestions).</summary>
+    public string FollowUpQuestionsRussian { get; set; } = string.Empty;
     public string Notes { get; set; } = string.Empty;
     public int SortOrder { get; set; }
     public bool IsPublished { get; set; } = true;

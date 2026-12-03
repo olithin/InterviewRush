@@ -3,6 +3,7 @@ export type InterviewDifficulty = "Easy" | "Medium" | "Hard";
 export type InterviewQuestionListItem = {
   id: number;
   title: string;
+  titleRussian?: string;
   category: string;
   difficulty: string;
   tags: string[];
@@ -24,6 +25,10 @@ export type InterviewQuestion = {
   memoryCue: string;
   commonTrap: string;
   followUpQuestions: string[];
+  titleRussian: string;
+  memoryCueRussian: string;
+  commonTrapRussian: string;
+  followUpQuestionsRussian: string[];
   notes: string;
   sortOrder: number;
   isPublished: boolean;
@@ -43,6 +48,10 @@ export type CreateInterviewQuestionBody = {
   memoryCue?: string;
   commonTrap?: string;
   followUpQuestions?: string[];
+  titleRussian?: string;
+  memoryCueRussian?: string;
+  commonTrapRussian?: string;
+  followUpQuestionsRussian?: string[];
   notes?: string;
   sortOrder?: number;
   isPublished?: boolean;
@@ -60,6 +69,10 @@ export type UpdateInterviewQuestionBody = {
   memoryCue?: string;
   commonTrap?: string;
   followUpQuestions?: string[];
+  titleRussian?: string;
+  memoryCueRussian?: string;
+  commonTrapRussian?: string;
+  followUpQuestionsRussian?: string[];
   notes?: string;
   sortOrder?: number;
   isPublished?: boolean;

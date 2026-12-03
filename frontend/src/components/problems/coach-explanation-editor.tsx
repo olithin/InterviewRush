@@ -396,7 +396,7 @@ export function CoachExplanationEditor({ details, onClose }: Props) {
                 </Button>
               </div>
               <div
-                className="rounded-2xl border border-dashed border-primary/30 bg-gradient-to-b from-amber-50/90 to-amber-100/30 px-3 py-3 text-sm text-foreground/90"
+                className="rounded-2xl border border-dashed border-primary/30 bg-warning-soft px-3 py-3 text-sm text-foreground/90"
                 role="status"
               >
                 <p className="m-0 font-medium">Screenshot — Ctrl+V</p>

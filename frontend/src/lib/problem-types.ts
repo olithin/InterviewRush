@@ -15,6 +15,8 @@ export type SolutionCodeTemplate = PracticeSolution;
 export type ProblemNavItem = {
   id: number;
   title: string;
+  /** Russian title (interview questions only); shown when the content language is RU. */
+  titleRu?: string;
   pattern: string;
   difficulty: "Easy" | "Medium" | "Hard";
   solved: boolean;
@@ -71,6 +73,13 @@ export type ProblemTeachingDetails = {
   tests: string;
   /** C# solution variants for Practice. */
   solutionTemplates: PracticeSolution[];
+  /** Russian wording for interview questions (shown when the content language is RU). */
+  ru?: {
+    title: string;
+    mnemonic: string;
+    trap: string;
+    followUps: string[];
+  };
 };
 
 export type SolutionVersionListItem = {

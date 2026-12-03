@@ -1,6 +1,36 @@
-import { Baloo_2, Comic_Neue, Fredoka, Nunito, Quicksand, Varela_Round } from "next/font/google";
+import {
+  Baloo_2,
+  Comic_Neue,
+  Fredoka,
+  Inter,
+  JetBrains_Mono,
+  Nunito,
+  Quicksand,
+  Space_Grotesk,
+  Varela_Round
+} from "next/font/google";
 
 /** Per-font subsets (next/font only allows subsets each family actually publishes). */
+
+export const fontInter = Inter({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-inter",
+  display: "swap"
+});
+
+export const fontSpaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-space-grotesk",
+  display: "swap"
+});
+
+export const fontJetBrainsMono = JetBrains_Mono({
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "500"],
+  variable: "--font-jetbrains-mono",
+  display: "swap"
+});
 
 export const fontVarelaRound = Varela_Round({
   subsets: ["latin", "latin-ext"],
@@ -52,6 +82,9 @@ export const fontBaloo2 = Baloo_2({
  * Apply the returned classNames on `<html>` so :root/--app-font + html[data-font] see --font-* vars.
  */
 export const qaQuestFontVariableClasses = [
+  fontInter.variable,
+  fontSpaceGrotesk.variable,
+  fontJetBrainsMono.variable,
   fontVarelaRound.variable,
   fontQuicksand.variable,
   fontNunito.variable,

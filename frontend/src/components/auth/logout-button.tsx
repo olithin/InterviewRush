@@ -13,7 +13,7 @@ export function LogoutButton() {
 
   if (status === "loading") {
     return (
-      <span className="inline-flex h-9 min-w-[5.5rem] items-center justify-center rounded-full border border-transparent text-xs text-muted-foreground">
+      <span className="inline-flex h-9 min-w-[5.5rem] items-center justify-center rounded-lg border border-transparent text-xs text-muted-foreground">
         …
       </span>
     );

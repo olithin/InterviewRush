@@ -174,6 +174,8 @@ export function ProblemDetailsView({
   const [sidebarDeletingId, setSidebarDeletingId] = useState<number | null>(null);
   const [sidebarBusy, setSidebarBusy] = useState(false);
   const [navItems, setNavItems] = useState<ProblemNavItem[]>(problems);
+  const { lang: contentLang } = useContentLang();
+  const ru = contentLang === "ru" ? details.ru : undefined;
   // Drag state: which id is being dragged + which group it belongs to (we only allow within-group drops for now).
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const [dragOverId, setDragOverId] = useState<number | null>(null);
@@ -298,7 +300,7 @@ export function ProblemDetailsView({
     return map;
   }, [groupedProblems]);
   const currentOrdinal = ordinalById.get(details.id);
-  const displayDetailsTitle = `${currentOrdinal ?? 1}. ${stripLegacyOrdinalPrefix(details.title)}`;
+  const displayDetailsTitle = `${currentOrdinal ?? 1}. ${stripLegacyOrdinalPrefix(ru?.title || details.title)}`;
 
   const coachMentalMode = mode === "coach" && coachMainTab === "mental";
   const isInterviewBlock = layout.coachStep6 === "interview-only";
@@ -317,7 +319,6 @@ export function ProblemDetailsView({
   const testsText = normalizeMultiline(details.tests);
   const interviewText = normalizeMultiline(details.interviewEnglish);
   const russianAnswerText = normalizeMultiline(details.simpleRussian);
-  const { lang: contentLang } = useContentLang();
   const interviewLocalized = pickLocalizedText(contentLang, interviewText, russianAnswerText);
   const interviewFallbackNote =
     interviewLocalized.fellBack && contentLang === "en"
@@ -620,7 +621,7 @@ export function ProblemDetailsView({
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="line-clamp-2">
-                              {`${ordinalById.get(item.id) ?? 0}. ${stripLegacyOrdinalPrefix(item.title)}`}
+                              {`${ordinalById.get(item.id) ?? 0}. ${stripLegacyOrdinalPrefix(contentLang === "ru" && item.titleRu ? item.titleRu : item.title)}`}
                             </span>
                             {layout.navBadge === "topic" ? (
                               seenIds?.has(item.id) && item.id !== details.id ? (
@@ -642,7 +643,7 @@ export function ProblemDetailsView({
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="line-clamp-2">
-                              {`${ordinalById.get(item.id) ?? 0}. ${stripLegacyOrdinalPrefix(item.title)}`}
+                              {`${ordinalById.get(item.id) ?? 0}. ${stripLegacyOrdinalPrefix(contentLang === "ru" && item.titleRu ? item.titleRu : item.title)}`}
                             </span>
                             {layout.navBadge === "topic" ? (
                               seenIds?.has(item.id) && item.id !== details.id ? (
@@ -962,10 +963,10 @@ export function ProblemDetailsView({
               </TabsList>
               <TabsContent value={understandPrimaryTab} className="mt-3">
                 <div
-                  className="min-h-[140px] whitespace-pre-wrap rounded-xl bg-[hsl(40,22%,91%)] p-3 text-sm leading-relaxed text-foreground shadow-clay-inset"
+                  className="min-h-[140px] whitespace-pre-wrap rounded-xl bg-muted p-3 text-sm leading-relaxed text-foreground shadow-clay-inset"
                   aria-label={isInterviewBlock ? "Interview question, read only" : "Problem statement, read only"}
                 >
-                  {details.statement}
+                  {ru?.title || details.statement}
                 </div>
               </TabsContent>
               <TabsContent value="notes" className="mt-3">
@@ -1122,23 +1123,23 @@ export function ProblemDetailsView({
                 {interviewFallbackNote ? (
                   <p className="text-[11px] font-medium text-amber-800/90">{interviewFallbackNote}</p>
                 ) : null}
-                <p className="min-h-[140px] whitespace-pre-wrap rounded-xl bg-[hsl(40,22%,91%)] p-3 text-sm leading-relaxed text-foreground shadow-clay-inset">
+                <p className="min-h-[140px] whitespace-pre-wrap rounded-xl bg-muted p-3 text-sm leading-relaxed text-foreground shadow-clay-inset">
                   {interviewLocalized.text ||
                     (contentLang === "ru" ? "Русский ответ пока пустой." : "English answer is empty.")}
                 </p>
 
                 {details.commonMistakes.critical.length > 0 ? (
                   <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 shadow-clay-sm">
-                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700">Common trap</p>
-                    <p className="text-sm leading-relaxed text-foreground/90">{details.commonMistakes.critical[0]}</p>
+                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700">{contentLang === "ru" ? "Типичная ловушка" : "Common trap"}</p>
+                    <p className="text-sm leading-relaxed text-foreground/90">{ru?.trap || details.commonMistakes.critical[0]}</p>
                   </div>
                 ) : null}
 
                 {details.algorithmSteps.length > 0 ? (
                   <div>
-                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Possible follow-up questions</p>
+                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{contentLang === "ru" ? "Возможные уточняющие вопросы" : "Possible follow-up questions"}</p>
                     <ul className="space-y-1.5 pl-1">
-                      {details.algorithmSteps.map((q) => (
+                      {(ru && ru.followUps.length > 0 ? ru.followUps : details.algorithmSteps).map((q) => (
                         <li key={q} className="flex items-start gap-2 text-sm leading-relaxed text-foreground/85">
                           <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/50" aria-hidden />
                           {q}
@@ -1209,8 +1210,8 @@ export function ProblemDetailsView({
       <aside className="sticky top-4 z-10 h-[calc(100vh-7rem)] min-h-0 min-w-0 self-start space-y-4 overflow-y-auto xl:top-6">
         <Reveal visible={showMnemonicAside}>
           <Card className="border-primary/40 bg-primary/10">
-            <CardHeader><CardTitle>Mnemonic</CardTitle></CardHeader>
-            <CardContent className="text-lg font-bold leading-8 text-foreground/95">{details.mnemonic}</CardContent>
+            <CardHeader><CardTitle>{contentLang === "ru" ? "Подсказка для запоминания" : "Mnemonic"}</CardTitle></CardHeader>
+            <CardContent className="text-lg font-bold leading-8 text-foreground/95">{ru?.mnemonic || details.mnemonic}</CardContent>
           </Card>
         </Reveal>
 
@@ -1325,7 +1326,7 @@ function StyledCodeBlock({ code, language, theme = "light" }: { code: string; la
           "mx-2 mb-2 rounded-xl font-mono text-[15px] leading-[1.75] lg:mb-3 lg:px-1 lg:text-base",
           rider
             ? "bg-[#232323] px-2 py-2 text-[#A9B7C6] shadow-rider-inset lg:px-3 lg:py-3"
-            : "bg-[hsl(40,22%,91%)] px-2 py-2 text-foreground shadow-clay-inset lg:px-3 lg:py-3"
+            : "bg-muted px-2 py-2 text-foreground shadow-clay-inset lg:px-3 lg:py-3"
         )}
       >
         <pre className="m-0 whitespace-pre-wrap p-0">{renderHighlightedCode(code, theme)}</pre>

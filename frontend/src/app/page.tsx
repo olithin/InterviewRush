@@ -1,7 +1,5 @@
-import { Sparkles, Flame, Star, CheckCircle2 } from "lucide-react";
 import { PageTitle } from "@/components/layout/page-title";
-import { StatsGrid, StatsGridItem } from "@/components/dashboard/stats-grid";
-import { WeakTopicsCard } from "@/components/dashboard/weak-topics-card";
+import { TodayBoard } from "@/components/dashboard/today-board";
 import { getFlashcards, getGaps, getProblems } from "@/lib/api";
 
 export default async function DashboardPage() {
@@ -27,7 +25,7 @@ export default async function DashboardPage() {
           title="Dashboard"
           subtitle="Frontend is live on Netlify. Problem data needs the .NET API in the cloud."
         />
-        <div className="rounded-xl border border-amber-200/80 bg-amber-50/80 px-4 py-3 text-sm text-amber-950 space-y-2">
+        <div className="space-y-2 rounded-xl border border-orange-200 bg-warning-soft px-4 py-3 text-sm text-foreground">
           <p>
             <strong>API error:</strong> {apiError}
           </p>
@@ -44,31 +42,11 @@ export default async function DashboardPage() {
     );
   }
 
-  const total = problems.length;
-  const patternCounts = Array.from(
-    problems.reduce((acc, item) => {
-      acc.set(item.pattern, (acc.get(item.pattern) ?? 0) + 1);
-      return acc;
-    }, new Map<string, number>())
-  );
+  const gapTopics = [...gaps]
+    .sort((a, b) => b.severity - a.severity)
+    .slice(0, 4)
+    .map((gap) => gap.topic)
+    .filter((topic, i, all) => all.indexOf(topic) === i);
 
-  const statsItems: StatsGridItem[] = [
-    { label: "Problems", value: total, icon: Sparkles, color: "text-primary" },
-    { label: "Patterns", value: patternCounts.length, icon: Flame, color: "text-orange-500" },
-    { label: "Gaps", value: gaps.length, icon: Star, color: "text-sky-500" },
-    { label: "Flashcards", value: flashcards.length, icon: CheckCircle2, color: "text-emerald-500" }
-  ];
-
-  const weakTopics = gaps.slice(0, 4).map((gap) => gap.topic);
-
-  return (
-    <div className="space-y-5">
-      <PageTitle
-        title="Dashboard"
-        subtitle="See what you’ve got in the bank — then pick the next small win to build your skills."
-      />
-      <StatsGrid items={statsItems} />
-      <WeakTopicsCard topics={weakTopics} />
-    </div>
-  );
+  return <TodayBoard problems={problems} flashcardCount={flashcards.length} gapTopics={gapTopics} />;
 }

@@ -5,7 +5,7 @@ import { INTERVIEW_LANGUAGE_TRACK_IDS, INTERVIEW_LANGUAGE_TRACKS } from "@/lib/i
 import { cn } from "@/lib/utils";
 
 const hubCard =
-  "clay-surface group flex flex-col rounded-[1.6rem] border border-white/65 bg-gradient-to-b from-[hsl(48,48%,99%)] to-[hsl(40,32%,94%)] p-5 shadow-clay ring-1 ring-inset ring-amber-50/45 transition hover:brightness-[1.02]";
+  "group flex flex-col rounded-xl border border-border bg-card p-5 transition hover:border-foreground/30";
 
 export default function InterviewHubPage() {
   return (

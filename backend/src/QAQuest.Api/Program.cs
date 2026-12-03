@@ -95,6 +95,10 @@ using (var scope = app.Services.CreateScope())
     EnsureColumn(db, "Problems", "SortOrder", "INTEGER NOT NULL DEFAULT 0");
     EnsureSolutionVersionsTable(db);
     EnsureInterviewQuestionsTable(db);
+    EnsureColumn(db, "InterviewQuestions", "TitleRussian", "TEXT NOT NULL DEFAULT ''");
+    EnsureColumn(db, "InterviewQuestions", "MemoryCueRussian", "TEXT NOT NULL DEFAULT ''");
+    EnsureColumn(db, "InterviewQuestions", "CommonTrapRussian", "TEXT NOT NULL DEFAULT ''");
+    EnsureColumn(db, "InterviewQuestions", "FollowUpQuestionsRussian", "TEXT NOT NULL DEFAULT ''");
     // Legacy: interview coach top video URL (removed from model; SQLite 3.35+ supports DROP COLUMN).
     TryDropColumn(db, "InterviewQuestions", "CoachTopMediaUrl");
     EnsureKnowledgeMapNodesTable(db);
@@ -355,6 +359,10 @@ static void EnsureInterviewQuestionsTable(DbContext db)
           MemoryCue TEXT NOT NULL DEFAULT '',
           CommonTrap TEXT NOT NULL DEFAULT '',
           FollowUpQuestions TEXT NOT NULL DEFAULT '',
+          TitleRussian TEXT NOT NULL DEFAULT '',
+          MemoryCueRussian TEXT NOT NULL DEFAULT '',
+          CommonTrapRussian TEXT NOT NULL DEFAULT '',
+          FollowUpQuestionsRussian TEXT NOT NULL DEFAULT '',
           Notes TEXT NOT NULL DEFAULT '',
           SortOrder INTEGER NOT NULL DEFAULT 0,
           IsPublished INTEGER NOT NULL DEFAULT 1,

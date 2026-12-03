@@ -130,7 +130,7 @@ export function CoachMentalModelPanel({ details, persistToApi = true, localStora
           return (
             <div
               key={key}
-              className="rounded-2xl border border-border/80 bg-white p-4 shadow-clay-sm ring-1 ring-inset ring-amber-50/35"
+              className="rounded-2xl border border-border/80 bg-white p-4"
             >
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
               <input
@@ -147,7 +147,7 @@ export function CoachMentalModelPanel({ details, persistToApi = true, localStora
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <div className="rounded-2xl border border-border/80 bg-white p-4 shadow-clay-sm ring-1 ring-inset ring-amber-50/35">
+        <div className="rounded-2xl border border-border/80 bg-white p-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">In my words</p>
           <p className="mb-2 text-xs text-muted-foreground">Personal explanation</p>
           <textarea
@@ -157,7 +157,7 @@ export function CoachMentalModelPanel({ details, persistToApi = true, localStora
             placeholder="Свой разбор своими словами…"
           />
         </div>
-        <div className="rounded-2xl border border-border/80 bg-white p-4 shadow-clay-sm ring-1 ring-inset ring-amber-50/35">
+        <div className="rounded-2xl border border-border/80 bg-white p-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Interview phrase</p>
           <p className="mb-2 text-xs text-muted-foreground">Spoken version</p>
           <textarea

@@ -164,7 +164,7 @@ function SharedItemCard({
             <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Answer</p>
             <div
               className={cn(
-                "whitespace-pre-wrap rounded-xl bg-[hsl(40,22%,91%)] p-3",
+                "whitespace-pre-wrap rounded-xl bg-muted p-3",
                 "text-sm leading-relaxed text-foreground shadow-clay-inset"
               )}
             >
@@ -177,7 +177,7 @@ function SharedItemCard({
             <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Notes</p>
             <div
               className={cn(
-                "whitespace-pre-wrap rounded-xl bg-[hsl(40,22%,91%)] p-3",
+                "whitespace-pre-wrap rounded-xl bg-muted p-3",
                 "text-sm leading-relaxed text-foreground shadow-clay-inset"
               )}
             >

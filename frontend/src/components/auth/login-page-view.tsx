@@ -27,7 +27,7 @@ export function LoginPageView({ urlError }: LoginPageViewProps) {
           {urlError}
         </p>
       ) : null}
-      <Card className="clay-surface overflow-hidden rounded-[2rem] border border-white/65 bg-gradient-to-b from-[hsl(48,48%,99.2%)] via-[hsl(42,38%,98%)] to-[hsl(35,30%,90%)] shadow-clay ring-1 ring-inset ring-amber-50/50">
+      <Card className="overflow-hidden rounded-2xl border border-border bg-card shadow-md">
         <CardHeader className="space-y-1 pb-2">
           <p className="text-sm text-muted-foreground">
             One tap — we only use your account to know it’s you. No posting on your behalf.

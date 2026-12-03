@@ -15,7 +15,7 @@ export function ContentLangToggle({ value, onChange, className }: ContentLangTog
       role="group"
       aria-label="Answer language"
       className={cn(
-        "inline-flex items-center rounded-full border border-border/70 bg-[hsl(40,22%,94%)] p-0.5 text-[11px] font-semibold shadow-clay-sm",
+        "inline-flex items-center rounded-lg bg-secondary p-0.5 text-[11px] font-semibold",
         className
       )}
     >
@@ -28,9 +28,9 @@ export function ContentLangToggle({ value, onChange, className }: ContentLangTog
             aria-pressed={active}
             onClick={() => onChange(option)}
             className={cn(
-              "min-w-[2.25rem] rounded-full px-2.5 py-1 transition-colors",
+              "min-w-[2.25rem] rounded-md px-2.5 py-1 transition-colors",
               active
-                ? "bg-primary text-primary-foreground shadow-sm"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >

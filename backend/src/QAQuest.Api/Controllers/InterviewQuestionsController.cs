@@ -192,6 +192,10 @@ public class InterviewQuestionsController(AppDbContext db) : ControllerBase
             MemoryCue = body.MemoryCue?.Trim() ?? string.Empty,
             CommonTrap = body.CommonTrap?.Trim() ?? string.Empty,
             FollowUpQuestions = JoinList(body.FollowUpQuestions),
+            TitleRussian = body.TitleRussian?.Trim() ?? string.Empty,
+            MemoryCueRussian = body.MemoryCueRussian?.Trim() ?? string.Empty,
+            CommonTrapRussian = body.CommonTrapRussian?.Trim() ?? string.Empty,
+            FollowUpQuestionsRussian = JoinList(body.FollowUpQuestionsRussian),
             Notes = body.Notes?.Trim() ?? string.Empty,
             SortOrder = body.SortOrder ?? 0,
             IsPublished = body.IsPublished ?? true,
@@ -241,6 +245,14 @@ public class InterviewQuestionsController(AppDbContext db) : ControllerBase
         row.MemoryCue = body.MemoryCue?.Trim() ?? string.Empty;
         row.CommonTrap = body.CommonTrap?.Trim() ?? string.Empty;
         row.FollowUpQuestions = JoinList(body.FollowUpQuestions);
+        // Russian fields are optional on update: omitted (null) keeps the stored value so older clients do not wipe them.
+        row.TitleRussian = body.TitleRussian?.Trim() ?? row.TitleRussian;
+        row.MemoryCueRussian = body.MemoryCueRussian?.Trim() ?? row.MemoryCueRussian;
+        row.CommonTrapRussian = body.CommonTrapRussian?.Trim() ?? row.CommonTrapRussian;
+        if (body.FollowUpQuestionsRussian is not null)
+        {
+            row.FollowUpQuestionsRussian = JoinList(body.FollowUpQuestionsRussian);
+        }
         row.Notes = body.Notes?.Trim() ?? string.Empty;
         if (body.SortOrder.HasValue)
         {
@@ -392,6 +404,10 @@ public class InterviewQuestionsController(AppDbContext db) : ControllerBase
                 MemoryCue = item.MemoryCue?.Trim() ?? string.Empty,
                 CommonTrap = item.CommonTrap?.Trim() ?? string.Empty,
                 FollowUpQuestions = JoinList(item.FollowUpQuestions),
+                TitleRussian = item.TitleRussian?.Trim() ?? string.Empty,
+                MemoryCueRussian = item.MemoryCueRussian?.Trim() ?? string.Empty,
+                CommonTrapRussian = item.CommonTrapRussian?.Trim() ?? string.Empty,
+                FollowUpQuestionsRussian = JoinList(item.FollowUpQuestionsRussian),
                 Notes = item.Notes?.Trim() ?? string.Empty,
                 SortOrder = item.SortOrder ?? 0,
                 IsPublished = item.IsPublished ?? true,
@@ -439,6 +455,10 @@ public class InterviewQuestionsController(AppDbContext db) : ControllerBase
                 MemoryCue = body.MemoryCue,
                 CommonTrap = body.CommonTrap,
                 FollowUpQuestions = body.FollowUpQuestions,
+                TitleRussian = body.TitleRussian,
+                MemoryCueRussian = body.MemoryCueRussian,
+                CommonTrapRussian = body.CommonTrapRussian,
+                FollowUpQuestionsRussian = body.FollowUpQuestionsRussian,
                 Notes = body.Notes,
                 SortOrder = body.SortOrder,
                 IsPublished = body.IsPublished,
@@ -516,6 +536,10 @@ public class InterviewQuestionsController(AppDbContext db) : ControllerBase
         MemoryCue = x.MemoryCue,
         CommonTrap = x.CommonTrap,
         FollowUpQuestions = SplitList(x.FollowUpQuestions),
+        TitleRussian = x.TitleRussian,
+        MemoryCueRussian = x.MemoryCueRussian,
+        CommonTrapRussian = x.CommonTrapRussian,
+        FollowUpQuestionsRussian = SplitList(x.FollowUpQuestionsRussian),
         Notes = x.Notes,
         SortOrder = x.SortOrder,
         IsPublished = x.IsPublished,

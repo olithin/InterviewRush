@@ -12,6 +12,8 @@ namespace QAQuest.Api.Content;
 /// Format: <c>## Category</c> starts a block, <c>### Title</c> starts a question, bold labels start answer sections
 /// (<c>**English interview answer**</c>, <c>**Простое объяснение на русском**</c>, <c>**Memory cue**</c>,
 /// <c>**Common trap**</c>, <c>**Possible follow-up questions**</c>).
+/// Russian counterparts: <c>**Вопрос на русском**</c>, <c>**Ответ на русском**</c>, <c>**Подсказка для запоминания**</c>,
+/// <c>**Типичная ловушка**</c>, <c>**Уточняющие вопросы**</c> (shown when the app content language is RU).
 /// </para>
 /// <para>
 /// <c>**Tracks** csharp, java, python, oop</c> placed right after a <c>##</c> heading sets the coach tracks for the whole
@@ -35,9 +37,14 @@ public sealed partial class InterviewQaMarkdownImporter(AppDbContext db)
 
     private const string EnglishLabel = "English interview answer";
     private const string RussianLabel = "Простое объяснение на русском";
+    private const string RussianAnswerLabel = "Ответ на русском";
     private const string MemoryLabel = "Memory cue";
     private const string TrapLabel = "Common trap";
     private const string FollowUpLabel = "Possible follow-up questions";
+    private const string TitleRuLabel = "Вопрос на русском";
+    private const string MemoryRuLabel = "Подсказка для запоминания";
+    private const string TrapRuLabel = "Типичная ловушка";
+    private const string FollowUpRuLabel = "Уточняющие вопросы";
     private const string TracksLabel = "Tracks";
     private const string DifficultyLabel = "Difficulty";
 
@@ -149,10 +156,32 @@ public sealed partial class InterviewQaMarkdownImporter(AppDbContext db)
                         last.FollowUps.Add(t.StartsWith("- ", StringComparison.Ordinal) ? t[2..].Trim() : t);
                     }
                     break;
+                case FollowUpRuLabel:
+                    foreach (var line in body.Split('\n'))
+                    {
+                        var t = line.Trim();
+                        if (t.Length < 1)
+                        {
+                            continue;
+                        }
+
+                        last.FollowUpsRu.Add(t.StartsWith("- ", StringComparison.Ordinal) ? t[2..].Trim() : t);
+                    }
+                    break;
+                case TitleRuLabel:
+                    last.TitleRu = body;
+                    break;
+                case MemoryRuLabel:
+                    last.MemoryRu = body;
+                    break;
+                case TrapRuLabel:
+                    last.TrapRu = body;
+                    break;
                 case EnglishLabel:
                     last.English = body;
                     break;
                 case RussianLabel:
+                case RussianAnswerLabel:
                     last.Russian = body;
                     break;
                 case MemoryLabel:
@@ -365,11 +394,8 @@ public sealed partial class InterviewQaMarkdownImporter(AppDbContext db)
                 result.Errors.Add($"Warning ({item.SourceFile}): no English answer for: {t}");
             }
 
-            var questionText = english.Length < 1 ? t : string.Concat(t, "\n\n", english);
-            if (questionText.Length > 50_000)
-            {
-                questionText = questionText[..50_000];
-            }
+            // The question statement is only the question itself; the answer lives in AnswerEnglish / AnswerRussian.
+            var questionText = t;
 
             order += 10;
             var row = db.InterviewQuestions.FirstOrDefault(x => x.Title == t);
@@ -399,6 +425,10 @@ public sealed partial class InterviewQaMarkdownImporter(AppDbContext db)
             row.MemoryCue = item.Memory.Trim();
             row.CommonTrap = item.Trap.Trim();
             row.FollowUpQuestions = JoinList(item.FollowUps);
+            row.TitleRussian = item.TitleRu.Trim();
+            row.MemoryCueRussian = item.MemoryRu.Trim();
+            row.CommonTrapRussian = item.TrapRu.Trim();
+            row.FollowUpQuestionsRussian = JoinList(item.FollowUpsRu);
             row.SortOrder = order;
             row.IsActive = true;
             row.UpdatedAtUtc = now;
@@ -453,6 +483,10 @@ public sealed partial class InterviewQaMarkdownImporter(AppDbContext db)
         public string Memory { get; set; } = string.Empty;
         public string Trap { get; set; } = string.Empty;
         public List<string> FollowUps { get; } = [];
+        public string TitleRu { get; set; } = string.Empty;
+        public string MemoryRu { get; set; } = string.Empty;
+        public string TrapRu { get; set; } = string.Empty;
+        public List<string> FollowUpsRu { get; } = [];
     }
 }
 

@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{var f=localStorage.getItem('qa-quest-ui-font'),s=localStorage.getItem('qa-quest-ui-text-size');if(f==='sniglet'){f='varela-round';localStorage.setItem('qa-quest-ui-font',f);}if(f)document.documentElement.setAttribute('data-font',f);if(s)document.documentElement.setAttribute('data-text-size',s);}catch(e){}})();"
+              "(function(){try{var L=localStorage,f=L.getItem('qa-quest-ui-font'),s=L.getItem('qa-quest-ui-text-size');if(!L.getItem('qa-quest-ui-v2')){if(!f||f==='varela-round'||f==='sniglet'){f='inter';L.setItem('qa-quest-ui-font',f);}if(!s||s==='xxl'){s='md';L.setItem('qa-quest-ui-text-size',s);}L.setItem('qa-quest-ui-v2','1');}if(f)document.documentElement.setAttribute('data-font',f);if(s)document.documentElement.setAttribute('data-text-size',s);}catch(e){}})();"
           }}
         />
         <AuthProvider>

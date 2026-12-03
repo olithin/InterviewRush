@@ -12,7 +12,7 @@ export function TabsList({ className, ...props }: React.ComponentPropsWithoutRef
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex h-12 min-h-12 items-center rounded-full border border-white/30 bg-card/80 p-1.5 shadow-clay-inset",
+        "inline-flex h-10 min-h-10 items-center rounded-lg bg-secondary p-1",
         className
       )}
       {...props}
@@ -24,7 +24,7 @@ export function TabsTrigger({ className, ...props }: React.ComponentPropsWithout
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex h-9 min-h-9 items-center justify-center rounded-full px-4 text-sm font-semibold text-muted-foreground transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-clay",
+        "inline-flex h-8 min-h-8 items-center justify-center rounded-md px-3.5 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-card data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-sm",
         className
       )}
       {...props}

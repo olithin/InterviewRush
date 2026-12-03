@@ -13,6 +13,10 @@ public class InterviewQuestionDto
     public string MemoryCue { get; set; } = string.Empty;
     public string CommonTrap { get; set; } = string.Empty;
     public IReadOnlyList<string> FollowUpQuestions { get; set; } = Array.Empty<string>();
+    public string TitleRussian { get; set; } = string.Empty;
+    public string MemoryCueRussian { get; set; } = string.Empty;
+    public string CommonTrapRussian { get; set; } = string.Empty;
+    public IReadOnlyList<string> FollowUpQuestionsRussian { get; set; } = Array.Empty<string>();
     public string Notes { get; set; } = string.Empty;
     public int SortOrder { get; set; }
     public bool IsPublished { get; set; }
@@ -33,6 +37,10 @@ public class CreateInterviewQuestionRequest
     public string? MemoryCue { get; set; }
     public string? CommonTrap { get; set; }
     public IReadOnlyList<string>? FollowUpQuestions { get; set; }
+    public string? TitleRussian { get; set; }
+    public string? MemoryCueRussian { get; set; }
+    public string? CommonTrapRussian { get; set; }
+    public IReadOnlyList<string>? FollowUpQuestionsRussian { get; set; }
     public string? Notes { get; set; }
     public int? SortOrder { get; set; }
     public bool? IsPublished { get; set; }
@@ -51,6 +59,10 @@ public class UpdateInterviewQuestionRequest
     public string? MemoryCue { get; set; }
     public string? CommonTrap { get; set; }
     public IReadOnlyList<string>? FollowUpQuestions { get; set; }
+    public string? TitleRussian { get; set; }
+    public string? MemoryCueRussian { get; set; }
+    public string? CommonTrapRussian { get; set; }
+    public IReadOnlyList<string>? FollowUpQuestionsRussian { get; set; }
     public string? Notes { get; set; }
     public int? SortOrder { get; set; }
     public bool? IsPublished { get; set; }

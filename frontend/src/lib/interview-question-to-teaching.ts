@@ -129,6 +129,14 @@ export function interviewQuestionToTeachingDetails(q: InterviewQuestion): Proble
     },
     code: "",
     tests: "",
+    ru: q.titleRussian?.trim()
+      ? {
+          title: q.titleRussian.trim(),
+          mnemonic: (q.memoryCueRussian ?? "").trim(),
+          trap: (q.commonTrapRussian ?? "").trim(),
+          followUps: q.followUpQuestionsRussian ?? []
+        }
+      : undefined,
     solutionTemplates: [
       {
         id: 0,
@@ -150,12 +158,14 @@ export function interviewQuestionToTeachingDetails(q: InterviewQuestion): Proble
 export function interviewListItemToNavItem(q: {
   id: number;
   title: string;
+  titleRussian?: string;
   category: string;
   difficulty: string;
   sortOrder?: number;
 }): {
   id: number;
   title: string;
+  titleRu?: string;
   pattern: string;
   difficulty: "Easy" | "Medium" | "Hard";
   solved: boolean;
@@ -164,6 +174,7 @@ export function interviewListItemToNavItem(q: {
   return {
     id: q.id,
     title: q.title,
+    titleRu: q.titleRussian?.trim() || undefined,
     pattern: q.category || "General",
     difficulty: toDifficulty(q.difficulty),
     solved: false,

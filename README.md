@@ -78,6 +78,8 @@ Interview questions live in `content/imports/*.md` and are imported in file-name
 Format: `## Category` starts a block, `**Tracks** csharp, java, python, oop` right under it sets the coach tracks,
 `### Title` starts a question, then the bold sections `**English interview answer**`, `**Простое объяснение на русском**`,
 `**Memory cue**`, `**Common trap**`, `**Possible follow-up questions**` (a `- ` list).
+Russian locale fields: `**Вопрос на русском**`, `**Ответ на русском**` (the old `**Простое объяснение на русском**` still works),
+`**Подсказка для запоминания**`, `**Типичная ловушка**`, `**Уточняющие вопросы**` (a `- ` list). If they are absent the RU view falls back to English.
 
 ```bash
 cd backend/src/QAQuest.Api
