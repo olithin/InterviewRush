@@ -66,6 +66,32 @@ Importer behavior:
   - updates existing problem/explanation/solution if it exists
 - logs validation/parse errors per file
 
+## Import interview questions (Q&A markdown)
+Interview questions live in `content/imports/*.md` and are imported in file-name order:
+
+| File | Tracks |
+|---|---|
+| `01_core_qa_automation_qna.md` | language-agnostic core (testing theory, OOP/SOLID/patterns, API, UI, SQL, CI, payments, security, behavioral) → C#, Java and Python tracks; OOP/SOLID/patterns blocks also → OOP track |
+| `02_csharp_dotnet_qna.md` | C# / .NET only |
+| `03_java_qna.md` | Java only |
+
+Format: `## Category` starts a block, `**Tracks** csharp, java, python, oop` right under it sets the coach tracks,
+`### Title` starts a question, then the bold sections `**English interview answer**`, `**Простое объяснение на русском**`,
+`**Memory cue**`, `**Common trap**`, `**Possible follow-up questions**` (a `- ` list).
+
+```bash
+cd backend/src/QAQuest.Api
+dotnet run -- import-qa                    # upsert all files from content/imports
+dotnet run -- import-qa --prune-missing    # also deactivate imported questions no longer in the files
+dotnet run -- import-qa path/to/file.md    # one file or folder
+```
+
+- Questions are matched by title: existing rows are updated (category, tracks, answers), new titles are inserted.
+- `--prune-missing` soft-deletes (`IsActive = false`) rows from earlier imports whose titles are gone,
+  including rows created by the old 17-block C# import. Run it once after this restructuring.
+- On a fresh database (e.g. Render free tier) the import runs automatically at startup.
+- `import-csharp-qa` still works as an alias.
+
 ## Run frontend
 1. Install Node.js 20+.
 2. From repo root:

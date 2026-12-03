@@ -7,7 +7,12 @@ using QAQuest.Api.Seed;
 using System.Text.RegularExpressions;
 
 var importMode = args.Any(x => string.Equals(x, "import-content", StringComparison.OrdinalIgnoreCase));
-var importCsharpQa = args.Any(x => string.Equals(x, "import-csharp-qa", StringComparison.OrdinalIgnoreCase));
+// "import-qa" (alias: legacy "import-csharp-qa"): import interview Q&A markdown from content/imports.
+// Optional: a file or folder path after the command; "--prune-missing" deactivates imported questions no longer in the files.
+var importQa = args.Any(x =>
+    string.Equals(x, "import-qa", StringComparison.OrdinalIgnoreCase)
+    || string.Equals(x, "import-csharp-qa", StringComparison.OrdinalIgnoreCase));
+var pruneMissingQa = args.Any(x => string.Equals(x, "--prune-missing", StringComparison.OrdinalIgnoreCase));
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -117,23 +122,36 @@ using (var scope = app.Services.CreateScope())
         }
     }
 
-    if (importCsharpQa)
+    // Explicit CLI import, or first boot when no imported questions exist yet (Render Free wipes the DB on redeploy).
+    if (importQa || !db.InterviewQuestions.Any(q => q.Tags.Contains(InterviewQaMarkdownImporter.MarkdownImportTag)))
     {
-        const string defaultMdName = "middle_csharp_dotnet_17_blocks_qa_automation_qna.md";
-        var mdPath = ResolveCsharpQaMarkdownPath(args, defaultMdName);
-        if (string.IsNullOrEmpty(mdPath) || !File.Exists(mdPath))
+        var mdPaths = ResolveQaMarkdownPaths(args);
+        if (mdPaths.Count == 0)
         {
-            Console.WriteLine(
-                "import-csharp-qa: markdown file not found. Pass a path after the command, " +
-                "or place the file at content/imports/ under the repository root, or in output content/imports/.");
+            if (importQa)
+            {
+                Console.WriteLine(
+                    "import-qa: no markdown files found. Pass a file or folder after the command, " +
+                    "or place *.md files in content/imports/ under the repository root.");
+            }
         }
         else
         {
-            var qaImporter = new MiddleCsharpQaMarkdownImporter(db);
-            var summary = qaImporter.ImportFromMarkdownFile(mdPath);
+            var qaImporter = new InterviewQaMarkdownImporter(db);
+            var summary = qaImporter.ImportFiles(mdPaths, importQa && pruneMissingQa);
             Console.WriteLine(
-                $"C# Q&A import from {mdPath}: created {summary.Created}, duplicate rows skipped: {summary.DuplicateSkipped}, " +
-                $"other skipped: {summary.Skipped - summary.DuplicateSkipped}.");
+                $"Interview Q&A import{(importQa ? "" : " (auto, first boot)")}: created {summary.Created}, " +
+                $"updated {summary.Updated}, skipped {summary.Skipped}, deactivated {summary.Deactivated.Count}.");
+            foreach (var file in summary.Files)
+            {
+                Console.WriteLine($"  file {file}");
+            }
+
+            foreach (var title in summary.Deactivated.Take(40))
+            {
+                Console.WriteLine($"  deactivated: {title}");
+            }
+
             if (summary.Errors.Count > 0)
             {
                 var take = Math.Min(40, summary.Errors.Count);
@@ -141,6 +159,7 @@ using (var scope = app.Services.CreateScope())
                 {
                     Console.WriteLine($"  - {summary.Errors[i]}");
                 }
+
                 if (summary.Errors.Count > take)
                 {
                     Console.WriteLine($"  ... and {summary.Errors.Count - take} more error lines.");
@@ -164,7 +183,7 @@ app.MapGet("/", (IWebHostEnvironment env) =>
 
 app.MapGet("/health", () => Results.Json(new { status = "ok" }));
 
-if (!importMode && !importCsharpQa)
+if (!importMode && !importQa)
 {
     app.Run();
 }
@@ -388,11 +407,17 @@ static void EnsureKnowledgeMapNodesTable(DbContext db)
     }
 }
 
-static string? ResolveCsharpQaMarkdownPath(string[] appArgs, string fileName)
+static List<string> ResolveQaMarkdownPaths(string[] appArgs)
 {
+    static List<string> MarkdownIn(string dir) =>
+        Directory.GetFiles(dir, "*.md")
+            .OrderBy(p => Path.GetFileName(p), StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
     var i = Array.FindIndex(
         appArgs,
-        a => string.Equals(a, "import-csharp-qa", StringComparison.OrdinalIgnoreCase));
+        a => string.Equals(a, "import-qa", StringComparison.OrdinalIgnoreCase)
+             || string.Equals(a, "import-csharp-qa", StringComparison.OrdinalIgnoreCase));
     if (i >= 0
         && i + 1 < appArgs.Length
         && appArgs[i + 1].Length > 0
@@ -401,28 +426,30 @@ static string? ResolveCsharpQaMarkdownPath(string[] appArgs, string fileName)
         var p = Path.GetFullPath(appArgs[i + 1]);
         if (File.Exists(p))
         {
-            return p;
+            return [p];
+        }
+
+        if (Directory.Exists(p))
+        {
+            return MarkdownIn(p);
         }
     }
 
-    var fromOutput = Path.Combine(AppContext.BaseDirectory, "content", "imports", fileName);
-    if (File.Exists(fromOutput))
-    {
-        return Path.GetFullPath(fromOutput);
-    }
-
+    // Prefer the repository copy (always current), then the build output copy.
     var current = new DirectoryInfo(Directory.GetCurrentDirectory());
     while (current is not null)
     {
-        var candidate = Path.Combine(current.FullName, "content", "imports", fileName);
-        if (File.Exists(candidate))
+        var candidate = Path.Combine(current.FullName, "content", "imports");
+        if (Directory.Exists(candidate))
         {
-            return Path.GetFullPath(candidate);
+            return MarkdownIn(candidate);
         }
+
         current = current.Parent;
     }
 
-    return null;
+    var fromOutput = Path.Combine(AppContext.BaseDirectory, "content", "imports");
+    return Directory.Exists(fromOutput) ? MarkdownIn(fromOutput) : [];
 }
 
 static string ResolveContentProblemsPath(string startPath)
