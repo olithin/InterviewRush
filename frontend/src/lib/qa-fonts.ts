@@ -16,12 +16,14 @@ export const fontQuicksand = Quicksand({
   display: "swap"
 });
 
+// Keep Nunito minimal: broad subsets + italic made next/font crash Netlify builds
+// (TypeError: Cannot read properties of null reading '1' while resolving Google metadata).
 export const fontNunito = Nunito({
-  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
+  subsets: ["latin"],
   weight: ["400", "600", "700"],
-  style: ["normal", "italic"],
   variable: "--font-nunito",
-  display: "swap"
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"]
 });
 
 export const fontFredoka = Fredoka({
