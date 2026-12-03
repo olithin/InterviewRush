@@ -30,6 +30,11 @@ import { ProblemNavItem, ProblemTeachingDetails } from "@/lib/problem-types";
 /** Optional: static interview tab reuses the same coach UI with different nav and no API-backed practice. */
 export type ProblemDetailsLayout = {
   navHref: (id: number) => string;
+  /**
+   * Interview tracks opened from the city: hide the long question list by default and show a compact
+   * bar with "back to the city" and previous / next question in the same district.
+   */
+  focusCityHref?: string;
   sidebarTitle: string;
   navGroupBy: "pattern" | "none";
   pageSubtitle: string;
@@ -177,6 +182,7 @@ export function ProblemDetailsView({
   const [navItems, setNavItems] = useState<ProblemNavItem[]>(problems);
   const { lang: contentLang } = useContentLang();
   const isRu = contentLang === "ru";
+  const focusMode = Boolean(layout.focusCityHref);
   const ru = isRu ? details.ru : undefined;
   // Drag state: which id is being dragged + which group it belongs to (we only allow within-group drops for now).
   const [draggingId, setDraggingId] = useState<number | null>(null);
@@ -199,6 +205,8 @@ export function ProblemDetailsView({
   const [isXl, setIsXl] = useState(false);
   const [navWidthPx, setNavWidthPx] = useState(DEFAULT_NAV_WIDTH_PX);
   const [navResizeActive, setNavResizeActive] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const hideNav = Boolean(layout.focusCityHref) && !listOpen && canPersistPersonal;
   const navWidthRef = useRef(DEFAULT_NAV_WIDTH_PX);
   const navDragStartXRef = useRef(0);
   const navDragStartWRef = useRef(DEFAULT_NAV_WIDTH_PX);
@@ -524,8 +532,11 @@ export function ProblemDetailsView({
       style={
         canPersistPersonal && isXl
           ? {
-              gridTemplateColumns:
-                mode === "practice"
+              gridTemplateColumns: hideNav
+                ? mode === "practice" || interviewNotebookFocus
+                  ? "minmax(0, 1fr)"
+                  : "minmax(0, 1fr) minmax(0, 15rem)"
+                : mode === "practice"
                   ? `${navWidthPx}px 4px minmax(0, 1fr)`
                   : interviewNotebookFocus
                     ? `${navWidthPx}px 4px minmax(0, 1fr)`
@@ -534,6 +545,7 @@ export function ProblemDetailsView({
           : undefined
       }
     >
+      {!hideNav ? (
       <Card
         className="h-[calc(100vh-7rem)] min-w-0 overflow-y-auto p-3 shadow-clay-sm"
         role="complementary"
@@ -705,9 +717,11 @@ export function ProblemDetailsView({
           </p>
         ) : null}
       </Card>
+      ) : null}
 
       {canPersistPersonal ? (
         <>
+      {!hideNav ? (
       <div
         className="hidden w-0 shrink-0 touch-none select-none xl:block xl:min-h-0 xl:w-full xl:cursor-col-resize xl:self-stretch"
         role="separator"
@@ -736,6 +750,7 @@ export function ProblemDetailsView({
           )}
         />
       </div>
+      ) : null}
 
       <main
         className={cn(
@@ -745,6 +760,17 @@ export function ProblemDetailsView({
             "flex h-[calc(100dvh-3.5rem)] min-h-0 max-h-lvh flex-1 flex-col space-y-3 overflow-x-clip xl:h-[calc(100vh-7rem)]"
         )}
       >
+        {focusMode ? (
+          <FocusBar
+            cityHref={layout.focusCityHref!}
+            current={details.id}
+            problems={problems}
+            navHref={layout.navHref}
+            isRu={isRu}
+            listOpen={listOpen}
+            onToggleList={() => setListOpen((v) => !v)}
+          />
+        ) : null}
         <Card className="shrink-0">
           <CardHeader className="pb-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1389,4 +1415,70 @@ function renderHighlightedCode(code: string, theme: CodeBlockTheme = "light") {
       </span>
     );
   });
+}
+
+/** Compact navigation for interview questions opened from the city view. */
+function FocusBar({
+  cityHref,
+  current,
+  problems,
+  navHref,
+  isRu,
+  listOpen,
+  onToggleList
+}: {
+  cityHref: string;
+  current: number;
+  problems: ProblemNavItem[];
+  navHref: (id: number) => string;
+  isRu: boolean;
+  listOpen: boolean;
+  onToggleList: () => void;
+}) {
+  const me = problems.find((p) => p.id === current);
+  const district = problems.filter((p) => p.pattern === me?.pattern);
+  const idx = district.findIndex((p) => p.id === current);
+  const prev = idx > 0 ? district[idx - 1] : undefined;
+  const next = idx >= 0 && idx < district.length - 1 ? district[idx + 1] : undefined;
+  const districtLabel = (me?.pattern ?? "").replace(/^\s*(core|c#|java|python)?\s*\d+\.\s*/i, "").trim();
+  const arrow =
+    "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition hover:border-foreground/40";
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
+      <Link href={cityHref} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+        ← {isRu ? "В город" : "Back to the city"}
+      </Link>
+      {districtLabel ? (
+        <span className="text-sm text-muted-foreground">
+          {districtLabel}
+          {idx >= 0 ? ` · ${isRu ? "дом" : "house"} ${idx + 1} ${isRu ? "из" : "of"} ${district.length}` : ""}
+        </span>
+      ) : null}
+      <div className="ml-auto flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onToggleList}
+          className="h-9 rounded-lg border border-border bg-card px-3 text-sm font-medium text-muted-foreground transition hover:text-foreground"
+        >
+          {listOpen ? (isRu ? "Скрыть список" : "Hide list") : isRu ? "Все вопросы" : "All questions"}
+        </button>
+        {prev ? (
+          <Link href={navHref(prev.id)} className={arrow} aria-label={isRu ? "Предыдущий дом" : "Previous house"}>
+            ‹
+          </Link>
+        ) : null}
+        {next ? (
+          <Link href={navHref(next.id)} className={arrow} aria-label={isRu ? "Следующий дом" : "Next house"}>
+            ›
+          </Link>
+        ) : null}
+      </div>
+      <p className="basis-full text-sm text-muted-foreground">
+        {isRu
+          ? "Сначала ответь вслух сама, потом открывай подсказки и ответ кнопкой «Показать следующий шаг»."
+          : "Answer out loud first, then reveal hints and the model answer with “Reveal Next Step”."}
+      </p>
+    </div>
+  );
 }

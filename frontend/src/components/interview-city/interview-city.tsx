@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useContentLang } from "@/lib/content-lang";
@@ -67,6 +68,17 @@ export function InterviewCity({
   const [reviews, setReviews] = useState<Record<string, ReviewRecord>>({});
   const [now, setNow] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [canHover, setCanHover] = useState(true);
+  const router = useRouter();
+
+  useEffect(() => {
+    try {
+      setCanHover(window.matchMedia("(hover: hover)").matches);
+    } catch {
+      // keep default
+    }
+  }, []);
 
   useEffect(() => {
     const load = () => {
@@ -105,7 +117,7 @@ export function InterviewCity({
   const due = all.filter((h) => h.status === "due");
   const fresh = all.filter((h) => h.status === "new");
   const nextHouse = due[0] ?? fresh[0];
-  const sel = all.find((h) => h.q.id === selected) ?? nextHouse ?? all[0];
+  const sel = all.find((h) => h.q.id === (hovered ?? selected)) ?? nextHouse ?? all[0];
   const title = (q: CityQuestion) => (ru && q.titleRussian?.trim() ? q.titleRussian : q.title);
   const href = (id: number) => `/interview/${segment}/${id}`;
 
@@ -143,32 +155,55 @@ export function InterviewCity({
                   </span>
                 </div>
                 <div className="flex flex-wrap items-end gap-x-3 gap-y-4">
-                  {d.houses.map((h) => {
+                  {d.houses.map((h, i) => {
                     const look = LOOK[h.status];
                     const isSel = sel?.q.id === h.q.id;
+                    const showTip = hovered === h.q.id || (!canHover && selected === h.q.id);
                     return (
-                      <button
-                        key={h.q.id}
-                        type="button"
-                        onClick={() => setSelected(h.q.id)}
-                        onDoubleClick={() => (window.location.href = href(h.q.id))}
-                        title={title(h.q)}
-                        aria-label={`${title(h.q)} — ${ru ? LABEL[h.status].ru : LABEL[h.status].en}`}
-                        aria-pressed={isSel}
-                        className={cn(
-                          "flex flex-col items-center rounded-lg p-1 transition hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
-                          isSel && "ring-2 ring-[#C8693A] ring-offset-2 ring-offset-transparent"
-                        )}
-                      >
-                        <span className="clay-blob block h-3.5 w-10 rounded-t-xl rounded-b" style={{ background: look.roof }} />
-                        <span
-                          className="clay-blob -mt-0.5 flex w-12 items-start justify-center gap-1.5 rounded-lg pt-2"
-                          style={{ background: look.wall, height: `${26 + h.floors * 13}px` }}
+                      <div key={h.q.id} className="relative">
+                        <button
+                          type="button"
+                          onMouseEnter={() => setHovered(h.q.id)}
+                          onMouseLeave={() => setHovered((v) => (v === h.q.id ? null : v))}
+                          onFocus={() => setHovered(h.q.id)}
+                          onBlur={() => setHovered((v) => (v === h.q.id ? null : v))}
+                          onClick={() => {
+                            // Desktop: the hover card already shows the question, so one click enters.
+                            // Touch: first tap shows the question, second tap enters.
+                            if (canHover || selected === h.q.id) router.push(href(h.q.id));
+                            else setSelected(h.q.id);
+                          }}
+                          aria-label={`${i + 1}. ${title(h.q)} — ${ru ? LABEL[h.status].ru : LABEL[h.status].en}`}
+                          className={cn(
+                            "flex flex-col items-center rounded-lg p-1 transition hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+                            isSel && !canHover && "ring-2 ring-[#C8693A]"
+                          )}
                         >
-                          <span className="h-3 w-2.5 rounded-sm bg-[#FBF4EA]/85" />
-                          <span className="h-3 w-2.5 rounded-sm bg-[#FBF4EA]/85" />
-                        </span>
-                      </button>
+                          <span className="clay-blob block h-3.5 w-10 rounded-t-xl rounded-b" style={{ background: look.roof }} />
+                          <span
+                            className="clay-blob -mt-0.5 flex w-12 items-start justify-center gap-1.5 rounded-lg pt-2"
+                            style={{ background: look.wall, height: `${26 + h.floors * 13}px` }}
+                          >
+                            <span className="h-3 w-2.5 rounded-sm bg-[#FBF4EA]/85" />
+                            <span className="h-3 w-2.5 rounded-sm bg-[#FBF4EA]/85" />
+                          </span>
+                          <span className="mt-1 text-[0.6875rem] font-semibold text-[#8A6A50]">{i + 1}</span>
+                        </button>
+                        {showTip ? (
+                          <div
+                            role="tooltip"
+                            className="clay-soft pointer-events-none absolute bottom-full left-1/2 z-30 mb-1 w-64 -translate-x-1/2 rounded-xl bg-[#FBF4EA] p-3 text-left text-[#3B2A1E]"
+                          >
+                            <p className="text-sm font-semibold leading-snug">{title(h.q)}</p>
+                            <p className="mt-1.5 text-xs text-[#8A6A50]">
+                              {ru ? LABEL[h.status].ru : LABEL[h.status].en} · {formatDue(h.rec, lang, now || Date.now())}
+                            </p>
+                            <p className="mt-1 text-xs font-semibold text-[#C8693A]">
+                              {canHover ? (ru ? "Нажми, чтобы войти" : "Click to open") : ru ? "Нажми ещё раз, чтобы войти" : "Tap again to open"}
+                            </p>
+                          </div>
+                        ) : null}
+                      </div>
                     );
                   })}
                 </div>

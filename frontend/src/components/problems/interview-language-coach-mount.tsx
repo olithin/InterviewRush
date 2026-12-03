@@ -18,6 +18,7 @@ function layoutFor(track: InterviewLanguageTrackId, currentQuestionId: number): 
   const t = INTERVIEW_LANGUAGE_TRACKS[track];
   return {
     navHref: (i) => `/interview/${t.segment}/${i}`,
+    focusCityHref: `/interview/${t.segment}`,
     sidebarTitle: t.sidebarTitle,
     navGroupBy: "pattern",
     pageSubtitle: "Learning-first flow: think first, code second. 🧸",
