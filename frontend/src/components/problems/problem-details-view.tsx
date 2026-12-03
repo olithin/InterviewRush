@@ -8,6 +8,7 @@ import { Code2, Copy, CopyCheck, GripVertical, Plus, Trash2 } from "lucide-react
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ContentLangToggle } from "@/components/ui/content-lang-toggle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   createProblem,
@@ -17,6 +18,7 @@ import {
   reorderProblems,
   reorderInterviewQuestions
 } from "@/lib/api";
+import { pickLocalizedText, useContentLang } from "@/lib/content-lang";
 import { cn, normalizeMultiline } from "@/lib/utils";
 import { CoachMentalModelPanel } from "@/components/problems/coach-mental-model-panel";
 import { CoachExplanationEditor } from "@/components/problems/coach-explanation-editor";
@@ -315,6 +317,15 @@ export function ProblemDetailsView({
   const codeText = normalizeMultiline(details.code);
   const testsText = normalizeMultiline(details.tests);
   const interviewText = normalizeMultiline(details.interviewEnglish);
+  const russianAnswerText = normalizeMultiline(details.simpleRussian);
+  const { lang: contentLang, setLang: setContentLang } = useContentLang();
+  const interviewLocalized = pickLocalizedText(contentLang, interviewText, russianAnswerText);
+  const interviewFallbackNote =
+    interviewLocalized.fellBack && contentLang === "en"
+      ? "English answer missing — showing Russian."
+      : interviewLocalized.fellBack && contentLang === "ru"
+        ? "Russian answer missing — showing English."
+        : null;
   // Close any inline "API edit" panel when leaving Coach+Guided (Mental / My notebook fullscreen / Practice) — no "Hide" click needed.
   useEffect(() => {
     const leave = mode !== "coach" || coachMainTab === "mental" || interviewNotebookFocus;
@@ -1105,14 +1116,18 @@ export function ProblemDetailsView({
         <Reveal visible={coachRevealStep >= 6}>
           {layout.coachStep6 === "interview-only" ? (
             <Card>
-              <CardHeader>
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
                 <CardTitle>3. Interview answer</CardTitle>
+                <ContentLangToggle value={contentLang} onChange={setContentLang} />
               </CardHeader>
               <CardContent className="space-y-4">
+                {interviewFallbackNote ? (
+                  <p className="text-[11px] font-medium text-amber-800/90">{interviewFallbackNote}</p>
+                ) : null}
                 <p className="min-h-[140px] whitespace-pre-wrap rounded-xl bg-[hsl(40,22%,91%)] p-3 text-sm leading-relaxed text-foreground shadow-clay-inset">
-                  {interviewText}
+                  {interviewLocalized.text ||
+                    (contentLang === "ru" ? "Русский ответ пока пустой." : "English answer is empty.")}
                 </p>
-                <p className="text-xs leading-relaxed text-muted-foreground">{details.simpleRussian}</p>
 
                 {details.commonMistakes.critical.length > 0 ? (
                   <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 shadow-clay-sm">
