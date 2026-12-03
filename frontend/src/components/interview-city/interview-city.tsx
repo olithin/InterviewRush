@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useContentLang } from "@/lib/content-lang";
 import {
@@ -114,10 +112,6 @@ export function InterviewCity({
 
   const all = districts.flatMap((d) => d.houses);
   const count = (s: HouseStatus) => all.filter((h) => h.status === s).length;
-  const due = all.filter((h) => h.status === "due");
-  const fresh = all.filter((h) => h.status === "new");
-  const nextHouse = due[0] ?? fresh[0];
-  const sel = all.find((h) => h.q.id === (hovered ?? selected)) ?? nextHouse ?? all[0];
   const title = (q: CityQuestion) => (ru && q.titleRussian?.trim() ? q.titleRussian : q.title);
   const href = (id: number) => `/interview/${segment}/${id}`;
 
@@ -142,7 +136,7 @@ export function InterviewCity({
         </ul>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div>
         <section className="clay-soft flex flex-col gap-4 rounded-[1.75rem] bg-[#E6D9C3] p-4 sm:p-5">
           {districts.map((d) => {
             const learned = d.houses.filter((h) => h.status === "learned").length;
@@ -157,7 +151,7 @@ export function InterviewCity({
                 <div className="flex flex-wrap items-end gap-x-3 gap-y-4">
                   {d.houses.map((h, i) => {
                     const look = LOOK[h.status];
-                    const isSel = sel?.q.id === h.q.id;
+                    const isSel = selected === h.q.id;
                     const showTip = hovered === h.q.id || (!canHover && selected === h.q.id);
                     return (
                       <div key={h.q.id} className="relative">
@@ -212,57 +206,6 @@ export function InterviewCity({
           })}
         </section>
 
-        <aside className="order-first flex flex-col gap-4 lg:order-none">
-          <div className="clay-soft rounded-2xl bg-[#3B2A1E] p-5 text-[#FBF4EA]">
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-[#FBF4EA]/60">
-              {ru ? "Сегодня" : "Today"}
-            </p>
-            <p className="mt-2 text-[0.9375rem] leading-relaxed">
-              {due.length > 0
-                ? ru
-                  ? `Повтори ${due.length} ${ruPlural(due.length, "дом", "дома", "домов")} с жёлтой крышей и открой ${Math.min(2, fresh.length)} ${ruPlural(Math.min(2, fresh.length), "новый", "новых", "новых")}.`
-                  : `Review ${due.length} yellow-roof houses and open ${Math.min(2, fresh.length)} new ones.`
-                : fresh.length > 0
-                  ? ru
-                    ? "Повторять пока нечего. Открой 3 новых дома."
-                    : "Nothing to review yet. Open 3 new houses."
-                  : ru
-                    ? "Весь город выучен. Загляни, когда крыши пожелтеют."
-                    : "The whole city is learned. Come back when roofs turn yellow."}
-            </p>
-            {nextHouse ? (
-              <Link
-                href={href(nextHouse.q.id)}
-                className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-[#C8693A] px-4 text-sm font-semibold text-white hover:bg-[#B45C30]"
-              >
-                {ru ? "Начать" : "Start"}
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-            ) : null}
-          </div>
-
-          {sel ? (
-            <div className="clay-soft flex flex-col gap-3 rounded-2xl bg-[#FBF4EA] p-5 text-[#3B2A1E]">
-              <span
-                className="clay-blob self-start rounded-md px-2.5 py-1 text-xs font-semibold text-white"
-                style={{ background: sel.status === "new" ? "#A8977F" : LOOK[sel.status].wall }}
-              >
-                {ru ? LABEL[sel.status].ru : LABEL[sel.status].en}
-              </span>
-              <h2 className="font-display text-lg font-semibold leading-snug">{title(sel.q)}</h2>
-              <p className="text-sm text-[#5C4636]">
-                {districtName(sel.q.category)} · {formatDue(sel.rec, lang, now || Date.now())}
-              </p>
-              <Link
-                href={href(sel.q.id)}
-                className="btn-plasticine mt-1 inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-semibold"
-              >
-                {ru ? "Войти в дом" : "Open question"}
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-            </div>
-          ) : null}
-        </aside>
       </div>
     </div>
   );
