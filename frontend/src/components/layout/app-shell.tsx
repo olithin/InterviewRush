@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isLogin = pathname === "/login";
   const wideRoute =
     /^\/problems\/[^/]+$/.test(pathname) ||
-    /^\/interview\/(csharp|java|python|oop)\/[^/]+$/.test(pathname) ||
+    /^\/interview\/(testing|csharp|java|python|oop)\/[^/]+$/.test(pathname) ||
     /^\/interview-questions\/(?!new$|bulk$)[^/]+(\/edit)?$/.test(pathname) ||
     pathname === "/knowledge-map";
 

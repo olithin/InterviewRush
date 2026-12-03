@@ -75,7 +75,7 @@ Interview questions live in `content/imports/*.md` and are imported in file-name
 | `02_csharp_dotnet_qna.md` | C# / .NET only |
 | `03_java_qna.md` | Java only |
 
-Format: `## Category` starts a block, `**Tracks** csharp, java, python, oop` right under it sets the coach tracks,
+Format: `## Category` starts a block, `**Tracks** testing, csharp, java, python, oop` right under it sets the coach tracks,
 `### Title` starts a question, then the bold sections `**English interview answer**`, `**Простое объяснение на русском**`,
 `**Memory cue**`, `**Common trap**`, `**Possible follow-up questions**` (a `- ` list).
 Russian locale fields: `**Вопрос на русском**`, `**Ответ на русском**` (the old `**Простое объяснение на русском**` still works),

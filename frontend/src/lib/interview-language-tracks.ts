@@ -1,9 +1,9 @@
 /**
- * Interview coach tracks: three language paths + one language-agnostic OOP track.
+ * Interview coach tracks: testing theory, three language paths and one language-agnostic OOP track.
  * Each track uses a dedicated API tag on interview questions.
  */
 
-export const INTERVIEW_LANGUAGE_TRACK_IDS = ["csharp", "java", "python", "oop"] as const;
+export const INTERVIEW_LANGUAGE_TRACK_IDS = ["testing", "csharp", "java", "python", "oop"] as const;
 export type InterviewLanguageTrackId = (typeof INTERVIEW_LANGUAGE_TRACK_IDS)[number];
 
 export type InterviewLanguageTrackDef = {
@@ -21,6 +21,17 @@ export type InterviewLanguageTrackDef = {
 };
 
 export const INTERVIEW_LANGUAGE_TRACKS: Record<InterviewLanguageTrackId, InterviewLanguageTrackDef> = {
+  testing: {
+    id: "testing",
+    tabTag: "testing-interview-tab",
+    segment: "testing",
+    shortLabel: "Теория · Testing",
+    sidebarTitle: "Testing theory & test design",
+    emptyIndexTitle: "Testing Theory",
+    emptyIndexHintTrackName: "Testing Theory",
+    hubDescription:
+      "Уровни и виды тестирования, техники тест-дизайна, баг-репорты, стратегия и риски. База для мануального тестировщика и обязательный минимум для автоматизатора."
+  },
   csharp: {
     id: "csharp",
     tabTag: "csharp-interview-tab",

@@ -13,6 +13,8 @@ public static class InterviewLanguageDemoSeed
     public const string JavaInterviewTabTag = "java-interview-tab";
     public const string PythonInterviewTabTag = "python-interview-tab";
     public const string OopInterviewTabTag = "oop-interview-tab";
+    /// <summary>Language-agnostic testing theory and test design (useful for manual and automation roles).</summary>
+    public const string TestingInterviewTabTag = "testing-interview-tab";
 
     public static void EnsureDemoQuestions(AppDbContext db)
     {

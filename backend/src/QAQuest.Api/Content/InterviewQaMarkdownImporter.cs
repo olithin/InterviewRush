@@ -16,7 +16,7 @@ namespace QAQuest.Api.Content;
 /// <c>**Типичная ловушка**</c>, <c>**Уточняющие вопросы**</c> (shown when the app content language is RU).
 /// </para>
 /// <para>
-/// <c>**Tracks** csharp, java, python, oop</c> placed right after a <c>##</c> heading sets the coach tracks for the whole
+/// <c>**Tracks** testing, csharp, java, python, oop</c> placed right after a <c>##</c> heading sets the coach tracks for the whole
 /// block; placed inside a question it overrides the block value for that question. Without any tracks a question goes
 /// to the C# track (legacy behaviour).
 /// </para>
@@ -55,6 +55,8 @@ public sealed partial class InterviewQaMarkdownImporter(AppDbContext db)
         ["java"] = InterviewLanguageDemoSeed.JavaInterviewTabTag,
         ["python"] = InterviewLanguageDemoSeed.PythonInterviewTabTag,
         ["oop"] = InterviewLanguageDemoSeed.OopInterviewTabTag,
+        ["testing"] = InterviewLanguageDemoSeed.TestingInterviewTabTag,
+        ["theory"] = InterviewLanguageDemoSeed.TestingInterviewTabTag,
     };
 
     private static readonly HashSet<string> AllTrackTags = new(TrackTags.Values, StringComparer.Ordinal)
@@ -207,7 +209,7 @@ public sealed partial class InterviewQaMarkdownImporter(AppDbContext db)
                 }
                 else
                 {
-                    result.Errors.Add($"{fileName}:{lineNo}: unknown track '{raw}' (use csharp, java, python, oop).");
+                    result.Errors.Add($"{fileName}:{lineNo}: unknown track '{raw}' (use testing, csharp, java, python, oop).");
                 }
             }
 
