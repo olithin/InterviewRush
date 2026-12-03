@@ -45,6 +45,8 @@ function buildInterviewKeywordSignals(q: InterviewQuestion): string[] {
   };
 
   for (const tag of q.tags) {
+    // Track tags (csharp-interview-tab, oop-interview-tab, …) are routing data, not keywords.
+    if (/-interview-tab$/i.test(tag.trim())) continue;
     push(tag);
   }
 
@@ -129,14 +131,19 @@ export function interviewQuestionToTeachingDetails(q: InterviewQuestion): Proble
     },
     code: "",
     tests: "",
-    ru: q.titleRussian?.trim()
-      ? {
-          title: q.titleRussian.trim(),
-          mnemonic: (q.memoryCueRussian ?? "").trim(),
-          trap: (q.commonTrapRussian ?? "").trim(),
-          followUps: q.followUpQuestionsRussian ?? []
-        }
-      : undefined,
+    // Each Russian field falls back to English on its own, so a partly translated question still switches.
+    ru:
+      (q.titleRussian ?? "").trim() ||
+      (q.memoryCueRussian ?? "").trim() ||
+      (q.commonTrapRussian ?? "").trim() ||
+      (q.followUpQuestionsRussian ?? []).length > 0
+        ? {
+            title: (q.titleRussian ?? "").trim(),
+            mnemonic: (q.memoryCueRussian ?? "").trim(),
+            trap: (q.commonTrapRussian ?? "").trim(),
+            followUps: (q.followUpQuestionsRussian ?? []).filter((x) => x.trim().length > 0)
+          }
+        : undefined,
     solutionTemplates: [
       {
         id: 0,

@@ -175,7 +175,8 @@ export function ProblemDetailsView({
   const [sidebarBusy, setSidebarBusy] = useState(false);
   const [navItems, setNavItems] = useState<ProblemNavItem[]>(problems);
   const { lang: contentLang } = useContentLang();
-  const ru = contentLang === "ru" ? details.ru : undefined;
+  const isRu = contentLang === "ru";
+  const ru = isRu ? details.ru : undefined;
   // Drag state: which id is being dragged + which group it belongs to (we only allow within-group drops for now).
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const [dragOverId, setDragOverId] = useState<number | null>(null);
@@ -850,7 +851,7 @@ export function ProblemDetailsView({
                       setInterviewNotebookOpen((v) => !v);
                     }}
                   >
-                    My notebook
+                    {isRu ? "Мой блокнот" : "My notebook"}
                   </Button>
                 ) : null}
                 {isInterviewBlock && mode === "coach" ? (
@@ -865,7 +866,7 @@ export function ProblemDetailsView({
                       setCoachMainTab((t) => (t === "guided" ? "mental" : "guided"));
                     }}
                   >
-                    {coachMainTab === "guided" ? "Mental model" : "Guided path"}
+                    {coachMainTab === "guided" ? (isRu ? "Ментальная модель" : "Mental model") : isRu ? "Пошаговый режим" : "Guided path"}
                   </Button>
                 ) : null}
               </div>
@@ -1011,12 +1012,13 @@ export function ProblemDetailsView({
           <Card>
             <CardHeader>
               <CardTitle>
-                {isInterviewBlock ? "2. Keywords" : "2. Keywords signals"}
+                {isInterviewBlock ? (isRu ? "2. Ключевые слова" : "2. Keywords") : "2. Keywords signals"}
               </CardTitle>
               {isInterviewBlock ? (
                 <p className="mt-1.5 text-sm font-normal leading-relaxed text-muted-foreground">
-                  Short English words to anchor this question and your answer (from tags and memory cue in the
-                  form — a memorization set, not a full sentence).
+                  {isRu
+                    ? "Короткие английские слова-якоря для вопроса и ответа (из тегов и подсказки для запоминания): набор для запоминания, а не готовая фраза."
+                    : "Short English words to anchor this question and your answer (from tags and memory cue in the form — a memorization set, not a full sentence)."}
                 </p>
               ) : null}
             </CardHeader>
@@ -1117,7 +1119,7 @@ export function ProblemDetailsView({
           {layout.coachStep6 === "interview-only" ? (
             <Card>
               <CardHeader>
-                <CardTitle>3. Interview answer</CardTitle>
+                <CardTitle>{isRu ? "3. Ответ на собеседовании" : "3. Interview answer"}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {interviewFallbackNote ? (
@@ -1182,7 +1184,7 @@ export function ProblemDetailsView({
               size="sm"
               onClick={() => setCoachRevealStep((s) => nextCoachStep(s, isInterviewBlock))}
             >
-              Reveal Next Step
+              {isInterviewBlock && isRu ? "Показать следующий шаг" : "Reveal Next Step"}
             </Button>
           </div>
         ) : null}

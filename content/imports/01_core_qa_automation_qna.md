@@ -913,6 +913,378 @@ Mixing up the two terms.
 - Как внедрение зависимостей снижает связанность?
 - Приведите пример низкой связности в тестовом фреймворке.
 
+### What are access modifiers and how do they support encapsulation?
+
+**English interview answer**  
+Access modifiers control who can see a member, and they are the tool that makes encapsulation real. Private means only the class itself, protected adds subclasses, public is the contract for everyone. C# also has internal (same assembly), Java has package-private as the default (same package), and Python has no real enforcement: a leading underscore is a convention and a double underscore only mangles the name. My default is the narrowest access that works: fields private, a small public API, protected only when a subclass really needs it. In a Page Object the locators are private and only business actions like `LoginAs(user)` are public.
+
+**Memory cue**  
+Narrowest access that works: private by default, public = contract.
+
+**Common trap**  
+Making everything public "for convenience" or using protected fields as a shortcut — every subclass then depends on your internals.
+
+**Possible follow-up questions**
+- What is the default access level in C# and in Java?
+- Why are protected fields often worse than protected methods?
+
+**Вопрос на русском**  
+Что такое модификаторы доступа и как они поддерживают инкапсуляцию?
+
+**Ответ на русском**  
+Модификаторы доступа определяют, кто видит член класса, и именно они делают инкапсуляцию реальной. private — только сам класс, protected — ещё и наследники, public — контракт для всех. В C# есть ещё internal (в пределах сборки), в Java по умолчанию package-private (в пределах пакета), а в Python строгой защиты нет: одно подчёркивание — договорённость, а двойное только меняет имя. Моё правило — самый узкий доступ, который работает: поля приватные, публичный API маленький, protected только если наследнику это действительно нужно. В Page Object локаторы приватные, а наружу открыты только бизнес-действия вроде `LoginAs(user)`.
+
+**Подсказка для запоминания**  
+Самый узкий доступ, который работает: по умолчанию private, public = контракт.
+
+**Типичная ловушка**  
+Делать всё public «для удобства» или открывать поля через protected: тогда каждый наследник зависит от ваших внутренностей.
+
+**Уточняющие вопросы**
+- Какой уровень доступа по умолчанию в C# и в Java?
+- Почему protected-поля часто хуже, чем protected-методы?
+
+### What is the difference between compile-time and runtime polymorphism?
+
+**English interview answer**  
+Compile-time (static) polymorphism is method overloading: the compiler picks the method by the declared types of the arguments. Runtime (dynamic) polymorphism is overriding: the method is chosen by the real type of the object while the program runs, through virtual dispatch. In C# a method must be `virtual` or `abstract` to be overridden; in Java all instance methods are virtual unless they are `final`, `static` or `private`; in Python every method lookup is dynamic. Static and private methods are not overridden — a static method with the same name in a subclass only hides the parent one.
+
+**Memory cue**  
+Overload = compiler decides by declared types. Override = runtime decides by real object.
+
+**Common trap**  
+Saying you can override a static method — you can only hide it, and the call depends on the declared type.
+
+**Possible follow-up questions**
+- What does the `new` modifier do on a method in C#?
+- Why is a call through a base-class reference still dispatched to the subclass?
+
+**Вопрос на русском**  
+Чем отличается полиморфизм времени компиляции от полиморфизма времени выполнения?
+
+**Ответ на русском**  
+Полиморфизм времени компиляции (статический) — это перегрузка методов: компилятор выбирает метод по объявленным типам аргументов. Полиморфизм времени выполнения (динамический) — это переопределение: метод выбирается по реальному типу объекта во время работы программы через виртуальный вызов. В C# метод должен быть `virtual` или `abstract`, чтобы его можно было переопределить; в Java все методы экземпляра виртуальные, кроме `final`, `static` и `private`; в Python поиск метода всегда динамический. Статические и приватные методы не переопределяются: статический метод с тем же именем в наследнике только скрывает родительский.
+
+**Подсказка для запоминания**  
+Перегрузка — решает компилятор по объявленным типам. Переопределение — решает среда выполнения по реальному объекту.
+
+**Типичная ловушка**  
+Сказать, что статический метод можно переопределить: его можно только скрыть, и вызов зависит от объявленного типа.
+
+**Уточняющие вопросы**
+- Что делает модификатор `new` у метода в C#?
+- Почему вызов через ссылку базового класса всё равно попадает в метод наследника?
+
+### What is multiple inheritance and the diamond problem? How do C#, Java and Python handle it?
+
+**English interview answer**  
+Multiple inheritance means a class has more than one parent class. The diamond problem appears when two parents inherit the same base and override the same method: which version should the child get? C# and Java avoid it by allowing only one base class but many interfaces; when two interfaces bring default methods with the same signature, the class must override and choose explicitly. Python allows multiple inheritance and resolves it with the MRO (method resolution order, C3 linearization), and `super()` follows that order. In automation I prefer interfaces plus composition over deep multi-parent hierarchies.
+
+**Memory cue**  
+C#/Java: one class, many interfaces. Python: many classes, MRO decides.
+
+**Common trap**  
+Claiming Java or C# "has no multiple inheritance at all" — they have multiple inheritance of type through interfaces, just not of state.
+
+**Possible follow-up questions**
+- What happens in Java when two interfaces have the same default method?
+- How do you check the MRO of a Python class?
+
+**Вопрос на русском**  
+Что такое множественное наследование и проблема ромба? Как её решают C#, Java и Python?
+
+**Ответ на русском**  
+Множественное наследование — это когда у класса больше одного родительского класса. Проблема ромба возникает, когда два родителя наследуют одну базу и оба переопределяют один метод: какую версию получит потомок? C# и Java избегают этого: базовый класс только один, а интерфейсов много; если два интерфейса приносят методы по умолчанию с одинаковой сигнатурой, класс обязан переопределить метод и выбрать явно. Python разрешает множественное наследование и решает конфликт через MRO (порядок разрешения методов, линеаризация C3), а `super()` идёт по этому порядку. В автоматизации я предпочитаю интерфейсы и композицию, а не глубокие иерархии с несколькими родителями.
+
+**Подсказка для запоминания**  
+C#/Java: один класс, много интерфейсов. Python: много классов, решает MRO.
+
+**Типичная ловушка**  
+Утверждать, что в Java или C# «вообще нет множественного наследования»: есть множественное наследование типа через интерфейсы, нет только наследования состояния.
+
+**Уточняющие вопросы**
+- Что будет в Java, если в двух интерфейсах одинаковый метод по умолчанию?
+- Как посмотреть MRO класса в Python?
+
+### What is the difference between "is-a" and "has-a"? Explain association, aggregation and composition.
+
+**English interview answer**  
+"Is-a" is inheritance: a `CheckoutPage` is a `BasePage`. "Has-a" is a relationship between objects, and it has three strengths. Association: objects just know about each other, like a test that uses an `ApiClient`. Aggregation: a whole contains parts that can live without it, like a test suite that groups existing tests. Composition: the part's lifetime belongs to the whole, like a page that creates and owns its header component. If the sentence "X is a Y" sounds wrong in business terms, inheritance is the wrong tool.
+
+**Memory cue**  
+Is-a = inheritance. Has-a: association (knows) → aggregation (groups) → composition (owns).
+
+**Common trap**  
+Using inheritance just to reuse code when the real relationship is "has-a" — for example, `LoginTest extends ApiClient`.
+
+**Possible follow-up questions**
+- Which relationship do you use between a Page Object and its components?
+- How do these relationships look in UML?
+
+**Вопрос на русском**  
+Чем отличается «является» (is-a) от «имеет» (has-a)? Объясните ассоциацию, агрегацию и композицию.
+
+**Ответ на русском**  
+«Является» — это наследование: `CheckoutPage` является `BasePage`. «Имеет» — это связь между объектами, и у неё три степени силы. Ассоциация: объекты просто знают друг о друге, например тест использует `ApiClient`. Агрегация: целое содержит части, которые могут жить без него, например тестовый набор группирует уже существующие тесты. Композиция: время жизни части принадлежит целому, например страница создаёт свой компонент шапки и владеет им. Если фраза «X является Y» звучит неправильно с точки зрения бизнеса, наследование — неверный инструмент.
+
+**Подсказка для запоминания**  
+Is-a = наследование. Has-a: ассоциация (знает) → агрегация (группирует) → композиция (владеет).
+
+**Типичная ловушка**  
+Наследоваться только ради переиспользования кода, когда на самом деле связь «имеет», например `LoginTest extends ApiClient`.
+
+**Уточняющие вопросы**
+- Какую связь вы используете между Page Object и его компонентами?
+- Как эти связи выглядят в UML?
+
+### What is the difference between object identity and equality? Why must equals and hashCode be overridden together?
+
+**English interview answer**  
+Identity means two references point to the same object in memory; equality means two objects represent the same value. For classes the default equals compares identity, so two `User` objects with the same email are not equal unless you override it. The contract: equal objects must return the same hash code, because hash-based collections like `HashSet` or `Dictionary`/`HashMap` first look in a bucket by hash and only then call equals. If you override only equals, "equal" objects land in different buckets and lookups fail. In C# the pair is `Equals`/`GetHashCode`, in Java `equals`/`hashCode`, in Python `__eq__`/`__hash__`; records and data classes generate them for you.
+
+**Memory cue**  
+Identity = same object. Equality = same value. Equal objects → equal hashes.
+
+**Common trap**  
+Overriding equals but not hashCode, or using mutable fields in hashCode — then an object "disappears" from a set after you change it.
+
+**Possible follow-up questions**
+- Why should hash codes be built only from immutable fields?
+- How do you compare two DTOs in a test assertion without overriding equals?
+
+**Вопрос на русском**  
+Чем отличается идентичность объекта от равенства? Почему equals и hashCode нужно переопределять вместе?
+
+**Ответ на русском**  
+Идентичность значит, что две ссылки указывают на один и тот же объект в памяти; равенство значит, что два объекта представляют одно и то же значение. У классов equals по умолчанию сравнивает идентичность, поэтому два объекта `User` с одинаковым email не равны, пока вы не переопределите метод. Контракт такой: равные объекты обязаны возвращать одинаковый хеш-код, потому что хеш-коллекции вроде `HashSet` или `Dictionary`/`HashMap` сначала ищут корзину по хешу и только потом вызывают equals. Если переопределить только equals, «равные» объекты попадут в разные корзины и поиск не сработает. В C# это пара `Equals`/`GetHashCode`, в Java `equals`/`hashCode`, в Python `__eq__`/`__hash__`; records и data-классы генерируют их сами.
+
+**Подсказка для запоминания**  
+Идентичность = тот же объект. Равенство = то же значение. Равные объекты → равные хеши.
+
+**Типичная ловушка**  
+Переопределить equals без hashCode или строить хеш из изменяемых полей: тогда объект «пропадает» из множества после изменения.
+
+**Уточняющие вопросы**
+- Почему хеш-код стоит строить только из неизменяемых полей?
+- Как сравнить два DTO в проверке теста, не переопределяя equals?
+
+### What is the difference between shallow and deep copy, and why does it matter for test data?
+
+**English interview answer**  
+Assignment copies only the reference — both names point to one object. A shallow copy creates a new object but shares the nested objects, so changing a nested list in the copy changes the original. A deep copy recursively copies nested objects too. In tests this matters with shared test data: if one test takes a "copy" of a default order and adds an item to its nested list, the next test may see that item. I either build fresh data per test with a builder or factory, or use immutable data, instead of relying on copying.
+
+**Memory cue**  
+Assignment = same object. Shallow = new box, shared insides. Deep = everything new.
+
+**Common trap**  
+Thinking `MemberwiseClone()`, `clone()`, `list[:]` or `dict.copy()` give an independent copy — they are shallow.
+
+**Possible follow-up questions**
+- How would you make a deep copy in C#, Java and Python?
+- Why is a builder usually better than copying a shared template object?
+
+**Вопрос на русском**  
+Чем отличается поверхностная копия от глубокой и почему это важно для тестовых данных?
+
+**Ответ на русском**  
+Присваивание копирует только ссылку: оба имени указывают на один объект. Поверхностная копия создаёт новый объект, но вложенные объекты остаются общими, поэтому изменение вложенного списка в копии меняет и оригинал. Глубокая копия рекурсивно копирует и вложенные объекты. В тестах это важно для общих тестовых данных: если один тест берёт «копию» заказа по умолчанию и добавляет товар во вложенный список, следующий тест может увидеть этот товар. Поэтому я либо собираю свежие данные для каждого теста через builder или фабрику, либо использую неизменяемые данные, а не полагаюсь на копирование.
+
+**Подсказка для запоминания**  
+Присваивание = тот же объект. Поверхностная = новая коробка, общее содержимое. Глубокая = всё новое.
+
+**Типичная ловушка**  
+Считать, что `MemberwiseClone()`, `clone()`, `list[:]` или `dict.copy()` дают независимую копию: все они поверхностные.
+
+**Уточняющие вопросы**
+- Как сделать глубокую копию в C#, Java и Python?
+- Почему builder обычно лучше, чем копирование общего объекта-шаблона?
+
+### What is an immutable object and why is it useful in test automation?
+
+**English interview answer**  
+An immutable object cannot change after it is created: all fields are set in the constructor and there are no setters; a "change" returns a new object. That makes it safe to share between tests and threads, easy to reason about, and a good key in hash collections. In automation I make configuration, test data DTOs and expected values immutable: C# `record` with `init`, Java `record` or final fields, Python `@dataclass(frozen=True)`. When a test needs a variation, it creates a modified copy, for example `user with { Role = "admin" }`, instead of mutating shared state.
+
+**Memory cue**  
+Set once in the constructor, never change; "change" = new object.
+
+**Common trap**  
+Calling a class immutable when it has a private field holding a mutable list that callers can still modify through a getter.
+
+**Possible follow-up questions**
+- How do you return a collection from an immutable object safely?
+- What is the cost of immutability?
+
+**Вопрос на русском**  
+Что такое неизменяемый объект и чем он полезен в автоматизации тестирования?
+
+**Ответ на русском**  
+Неизменяемый объект нельзя изменить после создания: все поля задаются в конструкторе, сеттеров нет, а «изменение» возвращает новый объект. Поэтому его безопасно делить между тестами и потоками, о нём легко рассуждать, и он хорошо работает как ключ в хеш-коллекциях. В автоматизации я делаю неизменяемыми конфигурацию, DTO тестовых данных и ожидаемые значения: в C# это `record` с `init`, в Java `record` или final-поля, в Python `@dataclass(frozen=True)`. Если тесту нужен вариант, он создаёт изменённую копию, например `user with { Role = "admin" }`, а не меняет общее состояние.
+
+**Подсказка для запоминания**  
+Задать один раз в конструкторе и больше не менять; «изменение» = новый объект.
+
+**Типичная ловушка**  
+Называть класс неизменяемым, когда в нём приватное поле со списком, который можно изменить через геттер.
+
+**Уточняющие вопросы**
+- Как безопасно вернуть коллекцию из неизменяемого объекта?
+- Какова цена неизменяемости?
+
+### What are upcasting and downcasting, and why is frequent type checking a design smell?
+
+**English interview answer**  
+Upcasting is treating an object as its base type — it is always safe and happens implicitly, for example passing `ChromeDriver` where `IWebDriver` is expected. Downcasting goes the other way and can fail at runtime, so you check first with `is`/`as` in C#, `instanceof` in Java or `isinstance` in Python. If code keeps checking "if it is type A do this, if type B do that", the behaviour belongs in the types themselves: use polymorphism, a strategy or an overridden method. Frequent downcasts usually mean the abstraction is missing something.
+
+**Memory cue**  
+Up = safe and implicit. Down = risky and checked. Many type checks → move behaviour into the types.
+
+**Common trap**  
+Writing long if/else chains on the object type instead of using polymorphism — it breaks the Open/Closed Principle.
+
+**Possible follow-up questions**
+- What is the difference between `as` and a direct cast in C#?
+- When is a type check acceptable?
+
+**Вопрос на русском**  
+Что такое восходящее и нисходящее приведение типов и почему частые проверки типа — признак плохого дизайна?
+
+**Ответ на русском**  
+Восходящее приведение (upcasting) — работа с объектом как с его базовым типом: оно всегда безопасно и происходит неявно, например когда `ChromeDriver` передаётся туда, где ожидается `IWebDriver`. Нисходящее приведение (downcasting) идёт в обратную сторону и может упасть во время выполнения, поэтому тип сначала проверяют: `is`/`as` в C#, `instanceof` в Java или `isinstance` в Python. Если код постоянно проверяет «если тип A — делай это, если тип B — то», это поведение должно жить в самих типах: используйте полиморфизм, стратегию или переопределённый метод. Частые нисходящие приведения обычно значат, что абстракции чего-то не хватает.
+
+**Подсказка для запоминания**  
+Вверх — безопасно и неявно. Вниз — рискованно и с проверкой. Много проверок типа → перенести поведение в типы.
+
+**Типичная ловушка**  
+Писать длинные цепочки if/else по типу объекта вместо полиморфизма: это нарушает принцип открытости/закрытости.
+
+**Уточняющие вопросы**
+- Чем `as` отличается от прямого приведения в C#?
+- Когда проверка типа всё же допустима?
+
+### Why should constructors be lightweight? What belongs in a Page Object constructor?
+
+**English interview answer**  
+A constructor should put the object into a valid state: take dependencies, check arguments, set fields. It should not do heavy or risky work like network calls, waits or clicks, because a failing constructor gives confusing errors, makes objects hard to create in tests and hides side effects. For a Page Object I pass the driver (and maybe a config) through the constructor and keep it at that. Waiting for the page to load goes into an explicit method like `WaitUntilLoaded()` or the navigation method that returns the page. If a class has many optional parameters, I use a builder instead of a long constructor or chained overloads.
+
+**Memory cue**  
+Constructor = valid state + dependencies. No I/O, no waits, no clicks.
+
+**Common trap**  
+Putting `driver.Navigate()` or long waits into the Page Object constructor — every `new` then has hidden side effects and slow failures.
+
+**Possible follow-up questions**
+- What is constructor chaining and when is it useful?
+- When would you use a static factory method instead of a constructor?
+
+**Вопрос на русском**  
+Почему конструкторы должны быть лёгкими? Что должно быть в конструкторе Page Object?
+
+**Ответ на русском**  
+Конструктор должен привести объект в корректное состояние: принять зависимости, проверить аргументы, заполнить поля. В нём не должно быть тяжёлой или рискованной работы вроде сетевых вызовов, ожиданий или кликов: падение в конструкторе даёт непонятные ошибки, такие объекты трудно создавать в тестах, а побочные эффекты скрыты. В Page Object я передаю через конструктор драйвер (и, может быть, конфигурацию), и на этом всё. Ожидание загрузки страницы выносится в явный метод вроде `WaitUntilLoaded()` или в метод навигации, который возвращает страницу. Если у класса много необязательных параметров, я использую builder вместо длинного конструктора или цепочки перегрузок.
+
+**Подсказка для запоминания**  
+Конструктор = корректное состояние + зависимости. Без ввода-вывода, ожиданий и кликов.
+
+**Типичная ловушка**  
+Класть `driver.Navigate()` или долгие ожидания в конструктор Page Object: каждый `new` получает скрытые побочные эффекты и медленные падения.
+
+**Уточняющие вопросы**
+- Что такое цепочка конструкторов и когда она полезна?
+- Когда лучше статический фабричный метод вместо конструктора?
+
+### What are sealed/final classes and methods, and when should you prevent inheritance?
+
+**English interview answer**  
+`sealed` in C# and `final` in Java forbid inheriting from a class or overriding a method; Python has no hard rule, only the `@final` hint for type checkers. I prevent inheritance when a class is not designed for it: if subclasses could break its invariants, if it is a value object, or if a base method's behaviour must stay fixed. "Design for inheritance or prohibit it" is the rule: a class open for extension needs documented extension points such as virtual or abstract hooks. In test frameworks sealing helpers and DTOs keeps people from building fragile hierarchies on top of them.
+
+**Memory cue**  
+Design for inheritance or prohibit it.
+
+**Common trap**  
+Thinking sealed/final is only about performance — the main reason is protecting the class contract.
+
+**Possible follow-up questions**
+- What is the difference between `final` on a class, a method and a variable in Java?
+- How do sealed hierarchies (Java sealed classes, C# pattern matching) help?
+
+**Вопрос на русском**  
+Что такое sealed/final классы и методы и когда стоит запрещать наследование?
+
+**Ответ на русском**  
+`sealed` в C# и `final` в Java запрещают наследоваться от класса или переопределять метод; в Python жёсткого запрета нет, есть только подсказка `@final` для проверки типов. Я запрещаю наследование, когда класс для него не спроектирован: если наследники могут сломать его инварианты, если это объект-значение или если поведение базового метода должно оставаться неизменным. Правило звучит так: «проектируй для наследования или запрещай его». Класс, открытый для расширения, должен иметь задокументированные точки расширения, например виртуальные или абстрактные методы-крючки. В тестовых фреймворках запечатанные хелперы и DTO не дают строить поверх них хрупкие иерархии.
+
+**Подсказка для запоминания**  
+Проектируй для наследования или запрещай его.
+
+**Типичная ловушка**  
+Считать, что sealed/final нужны только ради производительности: главная причина — защитить контракт класса.
+
+**Уточняющие вопросы**
+- Чем отличается `final` у класса, метода и переменной в Java?
+- Чем полезны запечатанные иерархии (sealed classes в Java, pattern matching в C#)?
+
+### What is the Law of Demeter ("Tell, don't ask") and how does it apply to Page Objects?
+
+**English interview answer**  
+The Law of Demeter says a method should talk only to its close collaborators — its own fields, its parameters and objects it creates — not reach through chains like `page.GetHeader().GetMenu().GetItem("Logout").Click()`. "Tell, don't ask" is the same idea from the other side: tell an object to do something instead of pulling its data out and deciding for it. In Page Objects that means a test calls `header.Logout()` rather than navigating the internal structure. Long chains couple the test to the page layout, so one UI change breaks many tests.
+
+**Memory cue**  
+Talk to friends, not to strangers. One dot is fine, a long chain is a smell.
+
+**Common trap**  
+Treating every chained call as a violation — fluent builders and LINQ/stream chains return the same kind of object and are fine.
+
+**Possible follow-up questions**
+- How would you refactor a long locator chain in a test?
+- Why is a fluent builder not a Demeter violation?
+
+**Вопрос на русском**  
+Что такое закон Деметры («Говори, а не спрашивай») и как он применяется к Page Object?
+
+**Ответ на русском**  
+Закон Деметры говорит, что метод должен общаться только с близкими соседями — своими полями, параметрами и объектами, которые он сам создаёт, — а не тянуться через цепочки вроде `page.GetHeader().GetMenu().GetItem("Logout").Click()`. «Говори, а не спрашивай» — та же идея с другой стороны: попросите объект что-то сделать, вместо того чтобы вытаскивать его данные и решать за него. Для Page Object это значит, что тест вызывает `header.Logout()`, а не ходит по внутренней структуре страницы. Длинные цепочки привязывают тест к вёрстке, и одно изменение интерфейса ломает много тестов.
+
+**Подсказка для запоминания**  
+Общайся с друзьями, а не с незнакомцами. Одна точка — нормально, длинная цепочка — сигнал.
+
+**Типичная ловушка**  
+Считать нарушением любую цепочку вызовов: fluent-builder и цепочки LINQ/stream возвращают объект того же рода, и это нормально.
+
+**Уточняющие вопросы**
+- Как бы вы отрефакторили длинную цепочку локаторов в тесте?
+- Почему fluent-builder не нарушает закон Деметры?
+
+### DRY vs DAMP: how much duplication is acceptable in test code? (KISS, YAGNI)
+
+**English interview answer**  
+DRY (Don't Repeat Yourself) says each piece of knowledge should live in one place, and in framework code — locators, clients, builders — I follow it strictly. In test methods I prefer DAMP (Descriptive And Meaningful Phrases): a test should read top to bottom like a scenario, even if a few setup lines repeat, because hiding everything in shared helpers makes failures hard to understand. KISS (Keep It Simple) and YAGNI (You Aren't Gonna Need It) protect against overengineering: no generic engines or extra layers until a real second use case appears.
+
+**Memory cue**  
+Framework code: DRY. Test bodies: DAMP. Always: KISS and YAGNI.
+
+**Common trap**  
+Extracting every repeated line from tests into helpers with flags and parameters until no one can read what a test actually checks.
+
+**Possible follow-up questions**
+- How do you decide when to extract a helper from tests?
+- Give an example of YAGNI in a test framework.
+
+**Вопрос на русском**  
+DRY против DAMP: сколько дублирования допустимо в тестовом коде? (KISS, YAGNI)
+
+**Ответ на русском**  
+DRY (не повторяйся) говорит, что каждое знание должно жить в одном месте, и в коде фреймворка — локаторах, клиентах, билдерах — я следую этому строго. В самих тестах я предпочитаю DAMP (описательные и осмысленные фразы): тест должен читаться сверху вниз как сценарий, даже если несколько строк подготовки повторяются, потому что если спрятать всё в общие хелперы, падения становится трудно понять. KISS (делай проще) и YAGNI (тебе это не понадобится) защищают от переусложнения: никаких универсальных движков и лишних слоёв, пока не появился реальный второй случай использования.
+
+**Подсказка для запоминания**  
+Код фреймворка: DRY. Тела тестов: DAMP. Всегда: KISS и YAGNI.
+
+**Типичная ловушка**  
+Выносить каждую повторяющуюся строку из тестов в хелперы с флагами и параметрами, пока никто не может понять, что тест на самом деле проверяет.
+
+**Уточняющие вопросы**
+- Как вы решаете, когда выносить хелпер из тестов?
+- Приведите пример YAGNI в тестовом фреймворке.
+
 ## Core 03. SOLID for Automation
 
 **Tracks** csharp, java, python, oop
@@ -1664,6 +2036,68 @@ Listing all 23 GoF patterns — interviewers want two or three with real example
 **Уточняющие вопросы**
 - Какой паттерн вы внедряли в последний раз и зачем?
 - Каковы компромиссы слишком большого числа паттернов?
+
+### What is a fluent interface (method chaining) in Page Objects, and what are its pros and cons?
+
+**English interview answer**  
+A fluent interface returns an object from each method so calls can be chained and read like a sentence: `loginPage.EnterEmail(email).EnterPassword(pwd).Submit()`. In Page Objects an action that leads to another page returns that page object, for example `Submit()` returns `DashboardPage`, so the type system documents the navigation flow. The upside is readable tests and discoverable steps. The downsides: the return type must change when the flow branches (success vs error page), chains get long and hard to debug, and returning `this` everywhere can hide that nothing was verified. I use it for short, linear flows and keep assertions outside the chain.
+
+**Memory cue**  
+Each step returns the next page; the types draw the user flow.
+
+**Common trap**  
+Returning `this` from an action that actually navigates to a different page — the test keeps "working" on a page that is no longer shown.
+
+**Possible follow-up questions**
+- How do you handle a method that can lead to two different pages?
+- How is a fluent Page Object different from a fluent builder?
+
+**Вопрос на русском**  
+Что такое fluent-интерфейс (цепочка вызовов) в Page Object и какие у него плюсы и минусы?
+
+**Ответ на русском**  
+Fluent-интерфейс возвращает объект из каждого метода, поэтому вызовы можно связывать в цепочку, и они читаются как предложение: `loginPage.EnterEmail(email).EnterPassword(pwd).Submit()`. В Page Object действие, которое ведёт на другую страницу, возвращает объект этой страницы, например `Submit()` возвращает `DashboardPage`, и система типов сама описывает путь пользователя. Плюсы — читаемые тесты и шаги, которые легко найти подсказкой IDE. Минусы: тип возврата приходится менять, когда сценарий ветвится (успех или страница ошибки), длинные цепочки трудно отлаживать, а возврат `this` везде может скрыть, что ничего не проверено. Я использую такой стиль для коротких линейных сценариев, а проверки держу вне цепочки.
+
+**Подсказка для запоминания**  
+Каждый шаг возвращает следующую страницу; типы рисуют путь пользователя.
+
+**Типичная ловушка**  
+Возвращать `this` из действия, которое на самом деле переходит на другую страницу: тест продолжает «работать» со страницей, которой уже нет на экране.
+
+**Уточняющие вопросы**
+- Как быть с методом, который может привести на две разные страницы?
+- Чем fluent Page Object отличается от fluent-builder?
+
+### What is the Component Object (Page Component) pattern and why is it better than one huge Page Object?
+
+**English interview answer**  
+A Component Object models a reusable piece of UI — header, data table, date picker, modal — as its own class with a root element, and pages are composed from these components. Locators inside a component are searched relative to its root, so the same `TableComponent` works for every table on the site. This keeps Page Objects small (Single Responsibility), removes duplication of shared widgets and matches how modern frontends are built from components. A page then exposes components, for example `ordersPage.Table.RowCount()`, or wraps them in business methods.
+
+**Memory cue**  
+UI is built from components, so tests should be too: root element + relative locators.
+
+**Common trap**  
+Copying the same header or table locators into every Page Object — one UI change then means editing dozens of files.
+
+**Possible follow-up questions**
+- How do you scope locators to a component root in Selenium or Playwright?
+- When should a component be exposed to tests directly versus hidden behind page methods?
+
+**Вопрос на русском**  
+Что такое паттерн Component Object (Page Component) и чем он лучше одного огромного Page Object?
+
+**Ответ на русском**  
+Component Object описывает переиспользуемую часть интерфейса — шапку, таблицу данных, выбор даты, модальное окно — как отдельный класс с корневым элементом, а страницы собираются из таких компонентов. Локаторы внутри компонента ищутся относительно его корня, поэтому один `TableComponent` работает для любой таблицы на сайте. Так Page Object остаются маленькими (принцип единственной ответственности), исчезает дублирование общих виджетов, а структура тестов совпадает с тем, как современный фронтенд собирается из компонентов. Страница при этом отдаёт компоненты наружу, например `ordersPage.Table.RowCount()`, или оборачивает их в бизнес-методы.
+
+**Подсказка для запоминания**  
+Интерфейс собран из компонентов, значит и тесты тоже: корневой элемент + относительные локаторы.
+
+**Типичная ловушка**  
+Копировать одни и те же локаторы шапки или таблицы в каждый Page Object: одно изменение интерфейса тогда означает правку десятков файлов.
+
+**Уточняющие вопросы**
+- Как ограничить поиск локаторов корнем компонента в Selenium или Playwright?
+- Когда компонент стоит открывать тестам напрямую, а когда прятать за методами страницы?
 
 ## Core 05. Data Structures & Complexity
 

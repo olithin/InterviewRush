@@ -23,7 +23,40 @@ public static class InterviewLanguageDemoSeed
 
         EnsureTrack(db, JavaInterviewTabTag, BuildJavaDemos());
         EnsureTrack(db, PythonInterviewTabTag, BuildPythonDemos());
-        EnsureTrack(db, OopInterviewTabTag, BuildOopDemos());
+        // OOP questions now come from content/imports (Core 02–04, full EN + RU).
+        RetireLegacyOopDemos(db);
+    }
+
+    /// <summary>
+    /// Old OOP demo rows had no Russian title, cue or trap and duplicated imported questions.
+    /// They are hidden (IsActive = false), not deleted, so any personal edits stay recoverable.
+    /// </summary>
+    private static readonly string[] LegacyOopDemoTitles =
+    [
+        "Inheritance versus composition — interview framing",
+        "SOLID — two principles you can illustrate with code contrasts",
+        "Liskov substitution — rectangle / square style mistake",
+        "Interface / protocol vs abstract class — language quirks"
+    ];
+
+    private static void RetireLegacyOopDemos(AppDbContext db)
+    {
+        var rows = db.InterviewQuestions
+            .Where(q => q.IsActive && q.Tags.Contains(OopInterviewTabTag) && LegacyOopDemoTitles.Contains(q.Title))
+            .ToList();
+        if (rows.Count == 0)
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        foreach (var row in rows)
+        {
+            row.IsActive = false;
+            row.UpdatedAtUtc = now;
+        }
+
+        db.SaveChanges();
     }
 
     private static void EnsureTrack(AppDbContext db, string tabTag, IReadOnlyList<InterviewQuestion> templates)
@@ -685,136 +718,6 @@ public static class InterviewLanguageDemoSeed
                 "Expecting slicing or dict.copy() to detach nested mutable lists without importing copy.deepcopy when needed.",
             FollowUpQuestions = "Does copy.deepcopy handle cycles?||Performance of deepcopy on large graphs?",
             Notes = "Coach — sketch nested list example."
-        }
-    ];
-
-    /// <summary>
-    /// Language-agnostic OOP concepts; snippets in answers show how each idea looks in C#, Java, and Python.
-    /// </summary>
-    private static List<InterviewQuestion> BuildOopDemos() =>
-    [
-        new InterviewQuestion
-        {
-            Title = "What are encapsulation, contract, and invariants?",
-            QuestionText =
-                "Explain why we hide internals and expose a small surface. What is broken if callers rely on internals?",
-            Category = "01. Foundations",
-            Difficulty = "Medium",
-            AnswerEnglish =
-                "Encapsulation means bundling state and behaviour behind a deliberate boundary: fields are implementation details; the type exposes methods that preserve rules (invariants) and communicates expectations (contract: pre/post-conditions). " +
-                "If callers reach into internals, every change ripples outward and invariants fail silently.\n\n" +
-                "C# — hide field, expose behaviour:\n" +
-                "public sealed class BankAccount {\n  private decimal _balance;\n  public void Deposit(decimal amount) {\n    if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));\n    _balance += amount;\n  }\n}\n\n" +
-                "Java — same idea with accessor methods:\n" +
-                "public final class BankAccount {\n  private BigDecimal balance = BigDecimal.ZERO;\n  public void deposit(BigDecimal amount) {\n    if (amount.signum() <= 0) throw new IllegalArgumentException(\"amount\");\n    balance = balance.add(amount);\n  }\n}\n\n" +
-                "Python — convention + property when you still want hooks:\n" +
-                "class BankAccount:\n    def __init__(self):\n        self._balance = 0.0\n    def deposit(self, amount: float) -> None:\n        if amount <= 0: raise ValueError(\"amount\")\n        self._balance += amount\n",
-            AnswerRussian =
-                "Инкапсуляция — спрятать состояние, дать узкий контракт и сохранять инварианты через методы, а не через прямой доступ к полям. Инвариант — правило объекта («баланс не отрицателен»). Контракт — что допустимо на входе и какой результат/ошибку ждём.\n\n" +
-                "В ответах к этому треку держи пример на C#/Java/Python прямо в тексте, как здесь.",
-            MemoryCue = "internals hidden; invariant via methods",
-            CommonTrap = "Thinking encapsulation is only about private keywords — policy and contract matter more.",
-            FollowUpQuestions = "Where do properties/logs belong if you must audit every Deposit?||Immutability and encapsulation?",
-            Notes = "One invariant per snippet.||Mention leaky abstractions."
-        },
-        new InterviewQuestion
-        {
-            Title = "Inheritance versus composition — interview framing",
-            QuestionText =
-                "When would you inherit, and when would you compose? Name the fragile base-class problem.",
-            Category = "02. Relationships",
-            Difficulty = "Medium",
-            AnswerEnglish =
-                "Inheritance is an is-a link: the subclass substitutes for the superclass (LSP). Composition is has-a/use-a: collaborators are injected or constructed; behaviour is delegated. Prefer composition when specialization is unstable or unrelated features mix; use inheritance only when taxonomy is real and behaviour is cohesive. Fragile base class: superclass change breaks unknowing subclasses.\n\n" +
-                "C# — compose with injection:\n" +
-                "public interface INotifier { void Send(string msg); }\n" +
-                "public sealed class UserService(INotifier notifier) {\n  public void Register(string email) {\n    /* ... */\n    notifier.Send(\"welcome\");\n  }\n}\n\n" +
-                "Java — same via constructor injection:\n" +
-                "public final class UserService {\n  private final Notifier notifier;\n  public UserService(Notifier notifier) { this.notifier = notifier; }\n  public void register(String email) { notifier.send(\"welcome\"); }\n}\n\n" +
-                "Python — attribute holds collaborator:\n" +
-                "class UserService:\n    def __init__(self, notifier: \"Notifier\") -> None:\n        self._notifier = notifier\n    def register(self, email: str) -> None:\n        self._notifier.send(\"welcome\")\n",
-            AnswerRussian =
-                "Наследование — is-a и подстановка подтипа. Композиция — делегирование коллаборатору (has-a), проще поменять поведение. Хрупкий базовый класс — правки родителя ломают детей. В ответах сравнивая языки, покажи композицию через конструктор/поле во всех трёх.",
-            MemoryCue = "compose default; fragile base",
-            CommonTrap = "Using inheritance purely to reuse a helper method with no stable is-a.",
-            FollowUpQuestions = "How does template method relate to fragile base classes?||When is sealed/final justified?",
-            Notes = "One sentence each for fragile base class and LSP tie-in."
-        },
-        new InterviewQuestion
-        {
-            Title = "Polymorphism — what callers rely on",
-            QuestionText =
-                "Define subtype polymorphism and interface polymorphism with a billing/payment-shaped example across languages.",
-            Category = "03. Behaviour",
-            Difficulty = "Medium",
-            AnswerEnglish =
-                "Polymorphism lets code depend on abstraction: the runtime object determines which implementation runs. Interfaces (or abstract/virtual contracts) isolate callers from concrete types.\n\n" +
-                "C#\npublic interface IPayment { void Pay(decimal amount); }\npublic sealed class StripePayment : IPayment {\n  public void Pay(decimal amount) => /* Stripe */;\n}\n\n" +
-                "Java\ninterface Payment { void pay(BigDecimal amount); }\nfinal class StripePayment implements Payment {\n  @Override public void pay(BigDecimal amount) { /* Stripe */ }\n}\n\n" +
-                "Python (structural duck typing)\nclass PaymentProtocol(Protocol):\n    def pay(self, amount: float) -> None: ...\ndef charge(p: PaymentProtocol, cents: float) -> None:\n    p.pay(cents)\n",
-            AnswerRussian =
-                "Полиморфизм — один и тот же вызов (абстракция), разная реализация объекта; в статическом ОО это интерфейс/базовый класс и виртуальный вызов. В ответах показывай контракт + одну альтернативную реализацию на каждый интересующий язык при необходимости.",
-            MemoryCue = "depend on abstraction; swap impl",
-            CommonTrap = "Confusing overriding with overload resolution.",
-            FollowUpQuestions = "Double dispatch versus single dispatch?||When is visitor still relevant?",
-            Notes = "State what caller holds (IPayment / Payment protocol)." 
-        },
-        new InterviewQuestion
-        {
-            Title = "SOLID — two principles you can illustrate with code contrasts",
-            QuestionText =
-                "Pick S and D: describe each and show a smell + fix sketch in three languages without a framework.",
-            Category = "04. Principles",
-            Difficulty = "Medium",
-            AnswerEnglish =
-                "S — Single Responsibility: each type has one reason to change — split unrelated duties. D — Dependency Inversion: high-level logic depends on abstractions; wire concretions at the edge/composition root.\n\n" +
-                "Smell — God object doing HTTP + persistence + CSV parse. Fix sketch — interfaces at boundaries:\n" +
-                "C# interfaces ITcpClient, IUserRepository injected into RegisterUserHandler.\n" +
-                "Java same with interfaces and constructor injection in the handler.\n" +
-                "Python: protocols or ABCs plus passing dependencies into ctor for tests.\n",
-            AnswerRussian =
-                "S — разносим обязанности. D — зависим от абстракций, конкретику подставляем снаружи (DI ROOT). На собеседовании можно не перечислять все SOLID подряд, а два принципа с живым кодом во всех трёх языках одной формулировкой.",
-            MemoryCue = "S split duties; D abstractions wired outside",
-            CommonTrap = "Dogmatic layering that obscures behaviour for tiny scripts.",
-            FollowUpQuestions = "How does DIP interact with Composition Root?||When does SRP split go too far?",
-            Notes = "Keep code sketches under ~10 lines per language cumulatively."
-        },
-        new InterviewQuestion
-        {
-            Title = "Liskov substitution — rectangle / square style mistake",
-            QuestionText =
-                "Why cannot Square reliably be a Rectangle subtype in mutable models? Mention what breaks callers.",
-            Category = "04. Principles",
-            Difficulty = "Medium",
-            AnswerEnglish =
-                "If Rectangle exposes SetWidth/SetHeight and invariants imply width≠height semantics, assigning a Square violates expected post-conditions — code that assumes independent width/height behaves incorrectly.\n\n" +
-                "Safer modelling: immutable shapes with factory methods (static creation), separate types without inheritance, or a single Shape hierarchy with behavioural methods — not widening mutators blindly.\n" +
-                "Show in each language a comment like // broken: subclass tightens parent's contract.\n",
-            AnswerRussian =
-                "LSP — подтип можно подставить вместо базового типа без сюрпризов. Классический квадрат/прямоугольник ломает ожидания при изменении сторон по отдельности. Ответ универсальный — при необходимости приложи маленький пример мутаций в C#/Java/Python.",
-            MemoryCue = "subtype must honour parent promises",
-            CommonTrap = "Modelling taxonomy in code instead of behaviour users need.",
-            FollowUpQuestions = "Covariance / contravariance for read-only projections?",
-            Notes = "Mention weakening preconditions forbidden." 
-        },
-        new InterviewQuestion
-        {
-            Title = "Interface / protocol vs abstract class — language quirks",
-            QuestionText =
-                "Compare purely abstract capability types vs abstract classes carrying shared state. Give one line per language.",
-            Category = "05. Types",
-            Difficulty = "Easy",
-            AnswerEnglish =
-                "Abstract/class with state suits shared concrete helpers and fields; interfaces/protocols suits capability seams and multiple conformance.\n\n" +
-                "C# — class single inheritance; interfaces multiple; defaults on interfaces(C# 8+).\n" +
-                "Java — interface default/private methods vs abstract class with fields.\n" +
-                "Python — ABC mixin optional; duck typing commonly enough; protocols for structural typing checks.\n",
-            AnswerRussian =
-                "Выбор не «правильным по учебнику», а под контракт и повтор использования состояния. В конкретных вопросах языков можно углубиться; здесь общий слой ООП: что такое возможность несколькими интерфейсами против одной иерархии с полем.",
-            MemoryCue = "state → abstract hierarchy; seams → iface",
-            CommonTrap = "Fat interfaces violating ISP.",
-            FollowUpQuestions = "Sealed hierarchies versus open extension?",
-            Notes = "Tie ISP to splitting fat ports." 
         }
     ];
 }

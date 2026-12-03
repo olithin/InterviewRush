@@ -59,6 +59,13 @@ export function pickLocalizedText(
   return { text: "", usedLang: "ru", fellBack: false };
 }
 
+const CONTENT_LANG_EVENT = "qaquest:content-lang-change";
+
+/**
+ * Shared content language. Every component that calls this hook sees the same value:
+ * a change in one place (e.g. the header toggle) is broadcast to all others in this tab,
+ * and other tabs follow via the `storage` event.
+ */
 export function useContentLang() {
   const [lang, setLangState] = useState<ContentLang>("en");
   const [ready, setReady] = useState(false);
@@ -66,11 +73,26 @@ export function useContentLang() {
   useEffect(() => {
     setLangState(readStoredContentLang());
     setReady(true);
+
+    const onChange = (e: Event) => {
+      const next = (e as CustomEvent<ContentLang>).detail;
+      if (isContentLang(next)) setLangState(next);
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === CONTENT_LANG_STORAGE_KEY && isContentLang(e.newValue)) setLangState(e.newValue);
+    };
+    window.addEventListener(CONTENT_LANG_EVENT, onChange);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(CONTENT_LANG_EVENT, onChange);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   const setLang = useCallback((next: ContentLang) => {
     setLangState(next);
     writeStoredContentLang(next);
+    window.dispatchEvent(new CustomEvent<ContentLang>(CONTENT_LANG_EVENT, { detail: next }));
   }, []);
 
   return { lang, setLang, ready };
