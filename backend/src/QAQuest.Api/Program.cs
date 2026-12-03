@@ -97,13 +97,16 @@ using (var scope = app.Services.CreateScope())
     EnsureSharedLinksTable(db);
     NormalizeLegacyOrdinalPrefixes(db);
     InterviewLanguageDemoSeed.EnsureDemoQuestions(db);
-    if (importMode)
+    // Explicit CLI import, or first boot on empty host (e.g. Render Free without Shell).
+    if (importMode || !db.Problems.Any())
     {
         var contentPath = ResolveContentProblemsPath(Directory.GetCurrentDirectory());
         var importer = new ProblemContentImporter(db);
         var summary = importer.ImportFromDirectory(contentPath);
 
-        Console.WriteLine($"Import completed. Created: {summary.CreatedProblems}, Updated: {summary.UpdatedProblems}");
+        Console.WriteLine(
+            $"Import completed{(importMode ? "" : " (empty DB auto-import)")}. " +
+            $"Created: {summary.CreatedProblems}, Updated: {summary.UpdatedProblems}");
         if (summary.Errors.Count > 0)
         {
             Console.WriteLine("Import errors:");
