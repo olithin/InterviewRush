@@ -13,13 +13,10 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      # Free tier: no persistent disk. DB lives in container (/app/data); wiped on redeploy.
       - key: ConnectionStrings__DefaultConnection
-        value: Data Source=/var/data/qaquest.db
+        value: Data Source=/app/data/qaquest.db
       - key: Cors__AllowedOrigins__0
         value: https://interviewrush.netlify.app
       - key: Cors__AllowedOrigins__1
         value: http://localhost:3000
-    disk:
-      name: qaquest-data
-      mountPath: /var/data
-      sizeGB: 1

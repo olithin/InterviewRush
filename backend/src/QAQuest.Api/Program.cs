@@ -29,8 +29,12 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+var sqliteConnection = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? "Data Source=qaquest.db";
+EnsureSqliteDirectoryExists(sqliteConnection);
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlite(sqliteConnection));
 
 var app = builder.Build();
 
@@ -432,6 +436,37 @@ static string ResolveContentProblemsPath(string startPath)
     }
 
     return Path.Combine(startPath, "content", "problems");
+}
+
+// Free Render often has no /var/data disk — create parent folder for the SQLite file path.
+static void EnsureSqliteDirectoryExists(string connectionString)
+{
+    const string prefix = "Data Source=";
+    var start = connectionString.IndexOf(prefix, StringComparison.OrdinalIgnoreCase);
+    if (start < 0)
+    {
+        return;
+    }
+
+    var pathPart = connectionString[(start + prefix.Length)..];
+    var end = pathPart.IndexOf(';');
+    if (end >= 0)
+    {
+        pathPart = pathPart[..end];
+    }
+
+    pathPart = pathPart.Trim().Trim('"');
+    if (string.IsNullOrWhiteSpace(pathPart) || pathPart is ":memory:")
+    {
+        return;
+    }
+
+    var fullPath = Path.GetFullPath(pathPart);
+    var dir = Path.GetDirectoryName(fullPath);
+    if (!string.IsNullOrEmpty(dir))
+    {
+        Directory.CreateDirectory(dir);
+    }
 }
 
 static void EnsureUserContentsTable(DbContext db)
