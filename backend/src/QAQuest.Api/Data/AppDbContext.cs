@@ -18,6 +18,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<UserContent> UserContents => Set<UserContent>();
     public DbSet<SharedLink> SharedLinks => Set<SharedLink>();
     public DbSet<AnswerAccessRequest> AnswerAccessRequests => Set<AnswerAccessRequest>();
+    public DbSet<SharedQuestionPack> SharedQuestionPacks => Set<SharedQuestionPack>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -64,5 +65,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .IsUnique();
         modelBuilder.Entity<AnswerAccessRequest>()
             .HasIndex(r => new { r.OwnerUserId, r.Status });
+
+        modelBuilder.Entity<SharedQuestionPack>()
+            .HasKey(p => p.Token);
     }
 }

@@ -105,6 +105,7 @@ using (var scope = app.Services.CreateScope())
     EnsureUserContentsTable(db);
     EnsureSharedLinksTable(db);
     EnsureAnswerAccessRequestsTable(db);
+    EnsureSharedQuestionPacksTable(db);
     NormalizeLegacyOrdinalPrefixes(db);
     InterviewLanguageDemoSeed.EnsureDemoQuestions(db);
     // Explicit CLI import, or first boot on empty host (e.g. Render Free without Shell).
@@ -608,6 +609,38 @@ static void EnsureAnswerAccessRequestsTable(DbContext db)
             ON AnswerAccessRequests (OwnerUserId, Status);
         CREATE INDEX IX_AnswerAccessRequests_Requester
             ON AnswerAccessRequests (RequesterUserId);
+        """;
+    cmd.ExecuteNonQuery();
+
+    if (openedHere)
+    {
+        cmd.Connection?.Close();
+    }
+}
+
+static void EnsureSharedQuestionPacksTable(DbContext db)
+{
+    if (HasTable(db, "SharedQuestionPacks"))
+    {
+        return;
+    }
+
+    using var cmd = db.Database.GetDbConnection().CreateCommand();
+    var openedHere = cmd.Connection?.State != System.Data.ConnectionState.Open;
+    if (openedHere)
+    {
+        cmd.Connection?.Open();
+    }
+
+    cmd.CommandText = """
+        CREATE TABLE SharedQuestionPacks (
+          Token TEXT NOT NULL PRIMARY KEY,
+          OwnerUserId TEXT NOT NULL,
+          PayloadJson TEXT NOT NULL,
+          CreatedAtUtc TEXT NOT NULL
+        );
+        CREATE INDEX IX_SharedQuestionPacks_Owner
+            ON SharedQuestionPacks (OwnerUserId);
         """;
     cmd.ExecuteNonQuery();
 

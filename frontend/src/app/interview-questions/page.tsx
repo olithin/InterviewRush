@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageTitle } from "@/components/layout/page-title";
 import { InterviewQuestionsFiltersForm } from "@/components/interview-questions/interview-questions-filters-form";
 import { InterviewQuestionsTable } from "@/components/interview-questions/interview-questions-table";
+import { ShareQuestionPackButton } from "@/components/interview-questions/share-question-pack-button";
 import { Button } from "@/components/ui/button";
 import { getInterviewQuestionCategories, getInterviewQuestionsList } from "@/lib/api";
 import type { InterviewQuestionListQuery } from "@/lib/interview-question-types";
@@ -48,16 +49,22 @@ export default async function InterviewQuestionsPage({ searchParams }: PageProps
         title="Interview questions"
         subtitle="Open a row for the same coach experience as tasks (guided steps + mental model). Use New / Bulk to add, or the form to edit all fields."
       />
-      <div className="mb-4 flex flex-wrap gap-2">
-        <Button asChild>
-          <Link href="/interview-questions/new">New question</Link>
-        </Button>
-        <Button variant="secondary" asChild>
-          <Link href="/interview-questions/bulk">Bulk add</Link>
-        </Button>
-        <Button variant="secondary" asChild>
-          <Link href="/problems">Back to problems</Link>
-        </Button>
+      <div className="mb-4 flex flex-col gap-3">
+        <div className="flex flex-wrap gap-2">
+          <Button asChild>
+            <Link href="/interview-questions/new">New question</Link>
+          </Button>
+          <Button variant="secondary" asChild>
+            <Link href="/interview-questions/bulk">Bulk add</Link>
+          </Button>
+          <Button variant="secondary" asChild>
+            <Link href="/interview-questions/duplicates">Merge duplicates</Link>
+          </Button>
+          <Button variant="secondary" asChild>
+            <Link href="/problems">Back to problems</Link>
+          </Button>
+        </div>
+        <ShareQuestionPackButton tag={query.tag} />
       </div>
 
       <InterviewQuestionsFiltersForm categories={categories} current={query} />

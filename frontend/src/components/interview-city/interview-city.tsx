@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useContentLang } from "@/lib/content-lang";
+import { ShareQuestionPackButton } from "@/components/interview-questions/share-question-pack-button";
 import {
   formatDue,
   getReviewMap,
@@ -55,11 +56,14 @@ function districtName(category: string) {
 export function InterviewCity({
   trackLabel,
   segment,
-  questions
+  questions,
+  shareTag
 }: {
   trackLabel: string;
   segment: string;
   questions: CityQuestion[];
+  /** API tag for “share this track’s list”. */
+  shareTag?: string;
 }) {
   const { lang } = useContentLang();
   const ru = lang === "ru";
@@ -126,14 +130,17 @@ export function InterviewCity({
             {ru ? "Город: каждый дом — вопрос" : "The city: every house is a question"}
           </h1>
         </div>
-        <ul className="flex flex-wrap gap-4 text-sm text-muted-foreground" aria-label={ru ? "Легенда" : "Legend"}>
-          {(["learned", "due", "learning", "new"] as HouseStatus[]).map((s) => (
-            <li key={s} className="flex items-center gap-1.5">
-              <span className="clay-blob h-3.5 w-3.5 rounded" style={{ background: LOOK[s].wall }} aria-hidden />
-              {ru ? LABEL[s].ru : LABEL[s].en} · {count(s)}
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-col items-end gap-3">
+          <ul className="flex flex-wrap gap-4 text-sm text-muted-foreground" aria-label={ru ? "Легенда" : "Legend"}>
+            {(["learned", "due", "learning", "new"] as HouseStatus[]).map((s) => (
+              <li key={s} className="flex items-center gap-1.5">
+                <span className="clay-blob h-3.5 w-3.5 rounded" style={{ background: LOOK[s].wall }} aria-hidden />
+                {ru ? LABEL[s].ru : LABEL[s].en} · {count(s)}
+              </li>
+            ))}
+          </ul>
+          {shareTag ? <ShareQuestionPackButton tag={shareTag} /> : null}
+        </div>
       </header>
 
       <div>

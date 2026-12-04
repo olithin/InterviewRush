@@ -28,6 +28,7 @@ export default async function InterviewLanguageIndexPage({ params }: PageProps) 
       <InterviewCity
         trackLabel={t.shortLabel}
         segment={t.segment}
+        shareTag={t.tabTag}
         questions={list.map((q) => ({
           id: q.id,
           title: q.title,
