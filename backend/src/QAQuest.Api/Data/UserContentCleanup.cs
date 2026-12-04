@@ -39,5 +39,13 @@ public static class UserContentCleanup
         {
             db.SharedLinks.RemoveRange(links);
         }
+
+        var accessRows = await db.AnswerAccessRequests
+            .Where(r => r.ItemType == itemType && r.ItemId == itemId)
+            .ToListAsync(cancellationToken);
+        if (accessRows.Count > 0)
+        {
+            db.AnswerAccessRequests.RemoveRange(accessRows);
+        }
     }
 }

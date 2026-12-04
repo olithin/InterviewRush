@@ -17,6 +17,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<KnowledgeMapNode> KnowledgeMapNodes => Set<KnowledgeMapNode>();
     public DbSet<UserContent> UserContents => Set<UserContent>();
     public DbSet<SharedLink> SharedLinks => Set<SharedLink>();
+    public DbSet<AnswerAccessRequest> AnswerAccessRequests => Set<AnswerAccessRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -55,5 +56,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         modelBuilder.Entity<SharedLink>()
             .HasKey(s => s.Token);
+
+        modelBuilder.Entity<AnswerAccessRequest>()
+            .HasKey(r => r.Id);
+        modelBuilder.Entity<AnswerAccessRequest>()
+            .HasIndex(r => new { r.RequesterUserId, r.OwnerUserId, r.ItemType, r.ItemId })
+            .IsUnique();
+        modelBuilder.Entity<AnswerAccessRequest>()
+            .HasIndex(r => new { r.OwnerUserId, r.Status });
     }
 }

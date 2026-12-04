@@ -25,6 +25,7 @@ import { InterviewQuestionCoachEditor } from "@/components/interview-questions/i
 import { InterviewNotebookBlock } from "@/components/problems/interview-notebook-panel";
 import { PracticeCodeWorkbench } from "@/components/problems/practice-code-workbench";
 import { SelfGrade } from "@/components/interview-city/self-grade";
+import { PersonalAnswerPanel } from "@/components/problems/personal-answer-panel";
 import { ProblemNavItem, ProblemTeachingDetails } from "@/lib/problem-types";
 
 /** Optional: static interview tab reuses the same coach UI with different nav and no API-backed practice. */
@@ -1149,13 +1150,32 @@ export function ProblemDetailsView({
                 <CardTitle>{isRu ? "3. Ответ на собеседовании" : "3. Interview answer"}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {interviewFallbackNote ? (
-                  <p className="text-[11px] font-medium text-amber-800/90">{interviewFallbackNote}</p>
-                ) : null}
-                <p className="min-h-[140px] whitespace-pre-wrap rounded-xl bg-muted p-3 text-sm leading-relaxed text-foreground shadow-clay-inset">
-                  {interviewLocalized.text ||
-                    (contentLang === "ru" ? "Русский ответ пока пустой." : "English answer is empty.")}
-                </p>
+                {canPersistPersonal && session?.user?.email ? (
+                  <PersonalAnswerPanel
+                    userId={session.user.email.trim().toLowerCase()}
+                    itemType="interview-question"
+                    itemId={details.id}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    {isRu
+                      ? "Войди через Google, чтобы писать свой ответ и запрашивать чужой."
+                      : "Sign in with Google to write your own answer and request someone else’s."}
+                  </p>
+                )}
+
+                <div className="space-y-2 border-t border-border/50 pt-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {isRu ? "Образец из каталога" : "Catalog model answer"}
+                  </p>
+                  {interviewFallbackNote ? (
+                    <p className="text-[11px] font-medium text-amber-800/90">{interviewFallbackNote}</p>
+                  ) : null}
+                  <p className="min-h-[100px] whitespace-pre-wrap rounded-xl bg-muted p-3 text-sm leading-relaxed text-foreground shadow-clay-inset">
+                    {interviewLocalized.text ||
+                      (contentLang === "ru" ? "Русский ответ пока пустой." : "English answer is empty.")}
+                  </p>
+                </div>
 
                 {details.commonMistakes.critical.length > 0 ? (
                   <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 shadow-clay-sm">

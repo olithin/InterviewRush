@@ -17,8 +17,19 @@ public class UserContentController(AppDbContext db) : ControllerBase
 {
     private static readonly string[] AllowedItemTypes = { "interview-question", "problem" };
 
-    private string? CurrentUserId =>
-        Request.Headers.TryGetValue("X-User-Id", out var v) ? v.ToString().Trim() : null;
+    private string? CurrentUserId
+    {
+        get
+        {
+            if (!Request.Headers.TryGetValue("X-User-Id", out var v))
+            {
+                return null;
+            }
+
+            var id = v.ToString().Trim().ToLowerInvariant();
+            return string.IsNullOrEmpty(id) ? null : id;
+        }
+    }
 
     [HttpGet("{itemType}/{itemId:int}")]
     public async Task<ActionResult<ApiResponse<object>>> Get(string itemType, int itemId)

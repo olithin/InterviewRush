@@ -17,7 +17,7 @@ import {
 export default function SharedPage() {
   const { token } = useParams<{ token: string }>();
   const { data: session } = useSession();
-  const userId = session?.user?.email ?? "";
+  const userId = (session?.user?.email ?? "").trim().toLowerCase();
 
   const [content, setContent] = useState<SharedContent | null>(null);
   const [error, setError] = useState<string | null>(null);

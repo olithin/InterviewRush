@@ -104,6 +104,7 @@ using (var scope = app.Services.CreateScope())
     EnsureKnowledgeMapNodesTable(db);
     EnsureUserContentsTable(db);
     EnsureSharedLinksTable(db);
+    EnsureAnswerAccessRequestsTable(db);
     NormalizeLegacyOrdinalPrefixes(db);
     InterviewLanguageDemoSeed.EnsureDemoQuestions(db);
     // Explicit CLI import, or first boot on empty host (e.g. Render Free without Shell).
@@ -568,6 +569,45 @@ static void EnsureSharedLinksTable(DbContext db)
         );
         CREATE INDEX IX_SharedLinks_OwnerUserId
             ON SharedLinks (OwnerUserId);
+        """;
+    cmd.ExecuteNonQuery();
+
+    if (openedHere)
+    {
+        cmd.Connection?.Close();
+    }
+}
+
+static void EnsureAnswerAccessRequestsTable(DbContext db)
+{
+    if (HasTable(db, "AnswerAccessRequests"))
+    {
+        return;
+    }
+
+    using var cmd = db.Database.GetDbConnection().CreateCommand();
+    var openedHere = cmd.Connection?.State != System.Data.ConnectionState.Open;
+    if (openedHere)
+    {
+        cmd.Connection?.Open();
+    }
+
+    cmd.CommandText = """
+        CREATE TABLE AnswerAccessRequests (
+          Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+          RequesterUserId TEXT NOT NULL,
+          OwnerUserId TEXT NOT NULL,
+          ItemType TEXT NOT NULL,
+          ItemId INTEGER NOT NULL,
+          Status TEXT NOT NULL DEFAULT 'Pending',
+          CreatedAtUtc TEXT NOT NULL,
+          UpdatedAtUtc TEXT NOT NULL,
+          UNIQUE (RequesterUserId, OwnerUserId, ItemType, ItemId)
+        );
+        CREATE INDEX IX_AnswerAccessRequests_Owner_Status
+            ON AnswerAccessRequests (OwnerUserId, Status);
+        CREATE INDEX IX_AnswerAccessRequests_Requester
+            ON AnswerAccessRequests (RequesterUserId);
         """;
     cmd.ExecuteNonQuery();
 

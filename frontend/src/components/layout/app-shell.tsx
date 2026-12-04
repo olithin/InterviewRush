@@ -13,7 +13,8 @@ import {
   Network,
   PanelLeftClose,
   PanelLeftOpen,
-  Radar
+  Radar,
+  Share2
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,7 @@ const navGroups: NavGroup[] = [
     title: "Interview",
     items: [
       { href: "/interview", label: "Questions", icon: MessagesSquare },
+      { href: "/share-requests", label: "Requests", icon: Share2 },
       { href: "/flashcards", label: "Flashcards", icon: Layers }
     ]
   },
