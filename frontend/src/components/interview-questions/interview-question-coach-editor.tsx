@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { deleteInterviewQuestion, getInterviewQuestionById, updateInterviewQuestion } from "@/lib/api";
 import type { InterviewQuestion, UpdateInterviewQuestionBody } from "@/lib/interview-question-types";
+import { useContentLang } from "@/lib/content-lang";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -39,7 +40,12 @@ function tagsFromInput(tagInput: string): string[] {
     .filter((s) => s.length > 0);
 }
 
-function toBody(q: InterviewQuestion, followUpLines: string, tagInput: string): UpdateInterviewQuestionBody {
+function toBody(
+  q: InterviewQuestion,
+  followUpLines: string,
+  followUpLinesRu: string,
+  tagInput: string
+): UpdateInterviewQuestionBody {
   return {
     title: q.title.trim(),
     questionText: q.questionText.trim(),
@@ -54,7 +60,7 @@ function toBody(q: InterviewQuestion, followUpLines: string, tagInput: string): 
     titleRussian: q.titleRussian,
     memoryCueRussian: q.memoryCueRussian,
     commonTrapRussian: q.commonTrapRussian,
-    followUpQuestionsRussian: q.followUpQuestionsRussian,
+    followUpQuestionsRussian: linesToArray(followUpLinesRu),
     notes: q.notes,
     sortOrder: q.sortOrder,
     isPublished: q.isPublished,
@@ -64,9 +70,13 @@ function toBody(q: InterviewQuestion, followUpLines: string, tagInput: string): 
 
 export function InterviewQuestionCoachEditor({ questionId, onClose, afterDeletePath }: Props) {
   const router = useRouter();
+  const { lang } = useContentLang();
+  const ru = lang === "ru";
+
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState<InterviewQuestion | null>(null);
   const [followUpLines, setFollowUpLines] = useState("");
+  const [followUpLinesRu, setFollowUpLinesRu] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -82,6 +92,7 @@ export function InterviewQuestionCoachEditor({ questionId, onClose, afterDeleteP
         if (cancelled) return;
         setQ(row);
         setFollowUpLines(arrayToLines(row.followUpQuestions ?? []));
+        setFollowUpLinesRu(arrayToLines(row.followUpQuestionsRussian ?? []));
         setTagInput((row.tags ?? []).join(", "));
       })
       .catch((e) => {
@@ -108,14 +119,14 @@ export function InterviewQuestionCoachEditor({ questionId, onClose, afterDeleteP
     setMessage(null);
     setError(null);
     if (!q.title.trim() || !q.questionText.trim()) {
-      setError("Title and question text are required.");
+      setError(ru ? "Нужны title и полный текст вопроса." : "Title and question text are required.");
       return;
     }
     setSaving(true);
     try {
-      const body = toBody(q, followUpLines, tagInput);
+      const body = toBody(q, followUpLines, followUpLinesRu, tagInput);
       await updateInterviewQuestion(q.id, body);
-      setMessage("Saved. Question is updated in the database.");
+      setMessage(ru ? "Сохранено. Обе языковые версии в базе." : "Saved. Both language versions are in the database.");
       await router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Save failed");
@@ -128,7 +139,9 @@ export function InterviewQuestionCoachEditor({ questionId, onClose, afterDeleteP
     if (!q) return;
     if (
       !window.confirm(
-        "Delete this question permanently? Knowledge map links to it are cleared. This cannot be undone."
+        ru
+          ? "Удалить вопрос навсегда? Связи в knowledge map очистятся. Это нельзя отменить."
+          : "Delete this question permanently? Knowledge map links to it are cleared. This cannot be undone."
       )
     ) {
       return;
@@ -152,13 +165,15 @@ export function InterviewQuestionCoachEditor({ questionId, onClose, afterDeleteP
     <Card className="border-amber-200/80 bg-amber-50/50">
       <CardHeader className="space-y-3 pb-2">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <CardTitle className="text-base leading-snug">Edit interview question (API)</CardTitle>
+          <CardTitle className="text-base leading-snug">
+            {ru ? "Редактор вопроса (API)" : "Edit interview question (API)"}
+          </CardTitle>
           <div className="flex shrink-0 flex-wrap gap-2">
             <Button type="button" onClick={save} disabled={saving || deleting || loading || !q}>
-              {saving ? "Saving…" : "Save to API"}
+              {saving ? (ru ? "Сохраняю…" : "Saving…") : ru ? "Сохранить" : "Save to API"}
             </Button>
             <Button type="button" variant="secondary" onClick={onClose} disabled={saving || deleting}>
-              Close
+              {ru ? "Закрыть" : "Close"}
             </Button>
             <Button
               type="button"
@@ -167,29 +182,45 @@ export function InterviewQuestionCoachEditor({ questionId, onClose, afterDeleteP
               onClick={remove}
               disabled={saving || deleting || loading || !q}
             >
-              {deleting ? "Deleting…" : "Delete"}
+              {deleting ? (ru ? "Удаляю…" : "Deleting…") : ru ? "Удалить" : "Delete"}
             </Button>
           </div>
         </div>
         <p className="text-sm text-muted-foreground">
-          Same pattern as <strong>tasks</strong> — saves to the API and refreshes the page.
+          {ru
+            ? "Сейчас правки для версии RU. Переключи EN|RU в сайдбаре, чтобы править английскую — вторая версия не теряется."
+            : "Editing the EN version. Switch EN|RU in the sidebar to edit Russian — the other version is kept."}
+        </p>
+        <p className="inline-flex items-center gap-2 rounded-lg bg-white/70 px-2.5 py-1 text-xs font-semibold text-foreground shadow-clay-sm">
+          {ru ? "Язык полей: RU" : "Field language: EN"}
         </p>
         {message ? <p className="text-sm font-medium text-emerald-700">{message}</p> : null}
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
       </CardHeader>
       <CardContent className="max-h-[min(80vh,48rem)] space-y-4 overflow-y-auto">
         {loading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground">{ru ? "Загрузка…" : "Loading…"}</p>
         ) : !q ? (
-          <p className="text-sm text-destructive">Could not load question.</p>
+          <p className="text-sm text-destructive">{ru ? "Не удалось загрузить." : "Could not load question."}</p>
         ) : (
           <>
             <div>
-              <span className={label}>Title</span>
+              <span className={label}>{ru ? "Title (ключ / EN)" : "Title"}</span>
               <input className={field} value={q.title} onChange={(e) => patch({ title: e.target.value })} />
             </div>
+            {ru ? (
+              <div>
+                <span className={label}>Заголовок (RU)</span>
+                <input
+                  className={field}
+                  value={q.titleRussian}
+                  onChange={(e) => patch({ titleRussian: e.target.value })}
+                  placeholder="Как вопрос звучит на русском"
+                />
+              </div>
+            ) : null}
             <div>
-              <span className={label}>Category / topic</span>
+              <span className={label}>{ru ? "Категория / тема" : "Category / topic"}</span>
               <input
                 className={field}
                 value={q.category}
@@ -198,7 +229,7 @@ export function InterviewQuestionCoachEditor({ questionId, onClose, afterDeleteP
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <span className={label}>Level</span>
+                <span className={label}>{ru ? "Уровень" : "Level"}</span>
                 <select
                   className={field}
                   value={q.difficulty}
@@ -210,7 +241,7 @@ export function InterviewQuestionCoachEditor({ questionId, onClose, afterDeleteP
                 </select>
               </div>
               <div>
-                <span className={label}>Sort order</span>
+                <span className={label}>{ru ? "Порядок" : "Sort order"}</span>
                 <input
                   type="number"
                   className={field}
@@ -240,9 +271,11 @@ export function InterviewQuestionCoachEditor({ questionId, onClose, afterDeleteP
               </label>
             </div>
             <div>
-              <span className={label}>Keywords (English)</span>
+              <span className={label}>{ru ? "Ключевые слова (теги)" : "Keywords (English)"}</span>
               <p className={help}>
-                Comma or semicolon separated — memorization chips in Coach (with memory cue).
+                {ru
+                  ? "Через запятую — чипы в Coach (вместе с memory cue)."
+                  : "Comma or semicolon separated — memorization chips in Coach (with memory cue)."}
               </p>
               <input
                 className={field}
@@ -253,54 +286,88 @@ export function InterviewQuestionCoachEditor({ questionId, onClose, afterDeleteP
               />
             </div>
             <div>
-              <span className={label}>Full question</span>
+              <span className={label}>{ru ? "Полный текст вопроса" : "Full question"}</span>
               <textarea
                 className={cn(field, "min-h-[120px] resize-y font-mono text-[13px]")}
                 value={q.questionText}
                 onChange={(e) => patch({ questionText: e.target.value })}
               />
             </div>
-            <div>
-              <span className={label}>Answer (English)</span>
-              <textarea
-                className={cn(field, "min-h-[100px] resize-y font-mono text-[13px]")}
-                value={q.answerEnglish}
-                onChange={(e) => patch({ answerEnglish: e.target.value })}
-              />
-            </div>
-            <div>
-              <span className={label}>Answer (Russian)</span>
-              <textarea
-                className={cn(field, "min-h-[100px] resize-y font-mono text-[13px]")}
-                value={q.answerRussian}
-                onChange={(e) => patch({ answerRussian: e.target.value })}
-              />
-            </div>
-            <div>
-              <span className={label}>Memory cue (English)</span>
-              <input
-                className={field}
-                value={q.memoryCue}
-                onChange={(e) => patch({ memoryCue: e.target.value })}
-              />
-            </div>
-            <div>
-              <span className={label}>Common trap</span>
-              <textarea
-                className={cn(field, "min-h-[72px] resize-y font-mono text-[13px]")}
-                value={q.commonTrap}
-                onChange={(e) => patch({ commonTrap: e.target.value })}
-              />
-            </div>
-            <div>
-              <span className={label}>Possible follow-up questions</span>
-              <p className={help}>One per line — shown in Coach as follow-ups.</p>
-              <textarea
-                className={cn(field, "min-h-[88px] resize-y font-mono text-[13px]")}
-                value={followUpLines}
-                onChange={(e) => setFollowUpLines(e.target.value)}
-              />
-            </div>
+
+            {ru ? (
+              <>
+                <div>
+                  <span className={label}>Ответ (RU)</span>
+                  <textarea
+                    className={cn(field, "min-h-[100px] resize-y font-mono text-[13px]")}
+                    value={q.answerRussian}
+                    onChange={(e) => patch({ answerRussian: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <span className={label}>Подсказка для памяти (RU)</span>
+                  <input
+                    className={field}
+                    value={q.memoryCueRussian}
+                    onChange={(e) => patch({ memoryCueRussian: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <span className={label}>Типичная ловушка (RU)</span>
+                  <textarea
+                    className={cn(field, "min-h-[72px] resize-y font-mono text-[13px]")}
+                    value={q.commonTrapRussian}
+                    onChange={(e) => patch({ commonTrapRussian: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <span className={label}>Уточняющие вопросы (RU)</span>
+                  <p className={help}>По одному на строку — в Coach как follow-ups.</p>
+                  <textarea
+                    className={cn(field, "min-h-[88px] resize-y font-mono text-[13px]")}
+                    value={followUpLinesRu}
+                    onChange={(e) => setFollowUpLinesRu(e.target.value)}
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <span className={label}>Answer (English)</span>
+                  <textarea
+                    className={cn(field, "min-h-[100px] resize-y font-mono text-[13px]")}
+                    value={q.answerEnglish}
+                    onChange={(e) => patch({ answerEnglish: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <span className={label}>Memory cue (English)</span>
+                  <input
+                    className={field}
+                    value={q.memoryCue}
+                    onChange={(e) => patch({ memoryCue: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <span className={label}>Common trap</span>
+                  <textarea
+                    className={cn(field, "min-h-[72px] resize-y font-mono text-[13px]")}
+                    value={q.commonTrap}
+                    onChange={(e) => patch({ commonTrap: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <span className={label}>Possible follow-up questions</span>
+                  <p className={help}>One per line — shown in Coach as follow-ups.</p>
+                  <textarea
+                    className={cn(field, "min-h-[88px] resize-y font-mono text-[13px]")}
+                    value={followUpLines}
+                    onChange={(e) => setFollowUpLines(e.target.value)}
+                  />
+                </div>
+              </>
+            )}
+
             <p className="text-xs text-muted-foreground">
               Updated: {new Date(q.updatedAtUtc).toLocaleString()} · ID {q.id}
             </p>

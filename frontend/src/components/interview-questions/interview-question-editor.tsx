@@ -12,6 +12,7 @@ import type {
   UpdateInterviewQuestionBody
 } from "@/lib/interview-question-types";
 import { cn } from "@/lib/utils";
+import { useContentLang } from "@/lib/content-lang";
 import { INTERVIEW_LANGUAGE_TRACKS, type InterviewLanguageTrackId } from "@/lib/interview-language-tracks";
 
 const field =
@@ -56,6 +57,8 @@ function emptyDraft(): InterviewQuestion {
 
 export function InterviewQuestionEditor({ mode, initial, prefillTag, afterCreate = "interview" }: Props) {
   const router = useRouter();
+  const { lang } = useContentLang();
+  const ru = lang === "ru";
   const [q, setQ] = useState<InterviewQuestion>(initial ?? emptyDraft);
   const [tagInput, setTagInput] = useState(() => {
     if (mode === "create" && prefillTag?.trim()) {
@@ -282,42 +285,80 @@ export function InterviewQuestionEditor({ mode, initial, prefillTag, afterCreate
 
       <Card>
         <CardHeader>
-          <CardTitle>Answers & memory</CardTitle>
+          <CardTitle>
+            {ru ? "Ответ и память · RU" : "Answers & memory · EN"}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-            Answer (English)
-            <textarea
-              className={cn(field, "min-h-[100px] resize-y")}
-              value={q.answerEnglish}
-              onChange={(e) => patch({ answerEnglish: e.target.value })}
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-            Answer (Russian)
-            <textarea
-              className={cn(field, "min-h-[100px] resize-y")}
-              value={q.answerRussian}
-              onChange={(e) => patch({ answerRussian: e.target.value })}
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-            Memory cue (English — one line, or several hooks separated by comma)
-            <input
-              className={field}
-              value={q.memoryCue}
-              onChange={(e) => patch({ memoryCue: e.target.value })}
-              placeholder="e.g. runtime executes IL; BCL = standard library; TFM = what you build against"
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-            Common trap
-            <textarea
-              className={cn(field, "min-h-[72px] resize-y")}
-              value={q.commonTrap}
-              onChange={(e) => patch({ commonTrap: e.target.value })}
-            />
-          </label>
+          <p className="text-xs text-muted-foreground">
+            {ru
+              ? "Сейчас поля на русском. Переключи EN|RU в сайдбаре для английской версии."
+              : "Showing English fields. Switch EN|RU in the sidebar for the Russian version."}
+          </p>
+          {ru ? (
+            <>
+              <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+                Заголовок (RU)
+                <input
+                  className={field}
+                  value={q.titleRussian}
+                  onChange={(e) => patch({ titleRussian: e.target.value })}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+                Ответ (RU)
+                <textarea
+                  className={cn(field, "min-h-[100px] resize-y")}
+                  value={q.answerRussian}
+                  onChange={(e) => patch({ answerRussian: e.target.value })}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+                Подсказка для памяти (RU)
+                <input
+                  className={field}
+                  value={q.memoryCueRussian}
+                  onChange={(e) => patch({ memoryCueRussian: e.target.value })}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+                Типичная ловушка (RU)
+                <textarea
+                  className={cn(field, "min-h-[72px] resize-y")}
+                  value={q.commonTrapRussian}
+                  onChange={(e) => patch({ commonTrapRussian: e.target.value })}
+                />
+              </label>
+            </>
+          ) : (
+            <>
+              <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+                Answer (English)
+                <textarea
+                  className={cn(field, "min-h-[100px] resize-y")}
+                  value={q.answerEnglish}
+                  onChange={(e) => patch({ answerEnglish: e.target.value })}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+                Memory cue (English — one line, or several hooks separated by comma)
+                <input
+                  className={field}
+                  value={q.memoryCue}
+                  onChange={(e) => patch({ memoryCue: e.target.value })}
+                  placeholder="e.g. runtime executes IL; BCL = standard library; TFM = what you build against"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+                Common trap
+                <textarea
+                  className={cn(field, "min-h-[72px] resize-y")}
+                  value={q.commonTrap}
+                  onChange={(e) => patch({ commonTrap: e.target.value })}
+                />
+              </label>
+            </>
+          )}
         </CardContent>
       </Card>
 
